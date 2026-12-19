@@ -48,6 +48,15 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:#0e1
 .chip.ev b{color:var(--gold)}
 @media(max-width:900px){.lab{display:none}.chip.yr{display:none}}
 </style>
+<div id="splash" style="position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 65% 40%,#13233f,#0b1220 65%);display:grid;place-items:center;padding:20px">
+<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;max-width:820px">
+<img id="splashImg" alt="TESSERA" style="height:min(60vh,460px)">
+<div><div class="mono" style="font-size:12px;color:var(--cyan)">Urban Intelligence Lab / featuring TESSERA</div>
+<div style="font:800 clamp(44px,7vw,84px)/1 Inter;margin:10px 0;letter-spacing:-.02em">CHICAGO <span style="color:var(--cyan)">//</span> 77</div>
+<p style="font-size:19px;margin:0 0 18px;color:#c9d4e8">One city. Seventy-seven communities. What does the data reveal?</p>
+<button type="button" class="btn" id="startBtn" style="font-size:17px;padding:12px 22px">Start with TESSERA (sound on)</button>
+<button type="button" class="btn ghost" id="startMute" style="margin-left:6px">Start without sound</button>
+<p class="mute" style="font-size:12px;margin-top:12px">Turn your volume up. TESSERA talks you through each stage.</p></div></div></div>
 <div class="shell">
 <header class="top"><div class="brand">CHICAGO <b>//</b> 77</div><div class="lab mono">Urban Intelligence Lab</div></header>
 <div class="bar">
@@ -171,6 +180,7 @@ input[type=range]{width:100%;accent-color:var(--cyan);height:28px}
 .guide.min .avw b,.guide.min .avw i{display:none}
 .gname{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;color:var(--cyan)}
 .gtxt{font-size:14px;margin-top:2px}
+.gmin.warnb{border-color:var(--warn);color:var(--warn)}
 .gmin{background:none;border:1px solid var(--line);border-radius:6px;color:var(--mute);min-height:30px;padding:0 8px;align-self:start}
 .avw{position:relative;width:64px;height:64px;flex:none;margin-bottom:8px}
 .avw img{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;border:3px solid #6e1423;object-fit:cover;display:block;background:#2a3040}
@@ -373,7 +383,7 @@ function speakId(id){
  if(!src||!voiceOn||!unlocked)return false;
  try{const a=new Audio(src);curA=a;clearTimeout(talkT);flap(true);
   a.onended=()=>{if(curA===a){curA=null;flap(false);}};a.onerror=()=>flap(false);
-  a.play().catch(()=>flap(false));talkT=setTimeout(()=>flap(false),30000);return true;}catch(e){return false;}
+  a.play().then(()=>{$('gVoice').classList.remove('warnb');voiceBtn();}).catch(()=>{flap(false);blocked();});talkT=setTimeout(()=>flap(false),30000);return true;}catch(e){return false;}
 }
 function guide(text,mood){
  const id=LINES[text]?text:null,t=id?LINES[id][0]:text,m=mood||(id&&LINES[id][1])||'neutral';
@@ -382,11 +392,16 @@ function guide(text,mood){
  if(id&&speakId(id))return;
  stopVoice();flap(true);talkT=setTimeout(()=>flap(false),Math.min(3200,Math.max(900,t.length*26)));
 }
-function unlock(){if(unlocked)return;unlocked=true;if(lastId&&voiceOn)speakId(lastId);}
+function unlock(){if(unlocked||document.getElementById('splash'))return;unlocked=true;if(lastId&&voiceOn)speakId(lastId);}
+function blocked(){$('gVoice').textContent='Tap for voice';$('gVoice').classList.add('warnb');}
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
 function voiceBtn(){$('gVoice').textContent=voiceOn?'Voice on':'Voice off';$('gVoice').setAttribute('aria-pressed',voiceOn);$('gVoice').classList.toggle('hide',!window.AUDIO_DATA);}
-$('gVoice').onclick=e=>{e.stopPropagation();voiceOn=!voiceOn;st.voiceOn=voiceOn;save();voiceBtn();if(!voiceOn){stopVoice();flap(false);}else if(lastId)speakId(lastId);};
+$('gVoice').onclick=e=>{e.stopPropagation();if($('gVoice').classList.contains('warnb')){unlocked=true;voiceOn=true;speakId(lastId||'intro');return;}voiceOn=!voiceOn;st.voiceOn=voiceOn;save();voiceBtn();if(!voiceOn){stopVoice();flap(false);}else if(lastId)speakId(lastId);};
 voiceBtn();
+$('splashImg').src=FACES.body;
+$('startBtn').onclick=()=>{unlocked=true;voiceOn=true;st.voiceOn=true;save();voiceBtn();$('splash').remove();speakId(lastId||'intro');};
+$('startMute').onclick=()=>{unlocked=true;voiceOn=false;st.voiceOn=false;save();voiceBtn();$('splash').remove();};
+if(!window.AUDIO_DATA)$('startMute').remove();
 $('gMin').onclick=()=>{st.guideMin=!st.guideMin;$('guide').classList.toggle('min',st.guideMin);$('gMin').textContent=st.guideMin?'+':'-';save();};
 $('guide').classList.toggle('min',!!st.guideMin);$('gMin').textContent=st.guideMin?'+':'-';
 
