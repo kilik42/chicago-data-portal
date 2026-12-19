@@ -574,7 +574,7 @@ function chalHTML(i){
  const S0=STOPS[i],ch=S0.ch,r=st.R[S0.key]||{};
  if(ch.type==='predict'){const mid=r.guess!=null?r.guess:Math.round((ch.min+ch.max)/2/ch.step)*ch.step;
   let fb='';if(r.done){const act=V[S0.m][S0.id];fb='<div class="fb '+(r.acc>=85?'good':'bad')+'">You guessed '+esc(M[S0.m].fmt(r.guess))+'. Actual: '+esc(M[S0.m].fmt(act))+'. Accuracy '+r.acc+'%.</div>';}
-  return '<div class="box"><div class="t">Predict</div><p style="margin:6px 0;font-size:14px">'+esc(ch.q)+'</p><div class="gv" id="gV">'+esc(M[S0.m].fmt(mid))+'</div><input type="range" id="gR" data-act="guess" min="'+ch.min+'" max="'+ch.max+'" step="'+ch.step+'" value="'+mid+'"'+(r.done?' disabled':'')+' aria-label="Your guess">'+(r.done?'':'<button class="btn" data-act="lockGuess" style="margin-top:6px">Lock in my guess</button>')+fb+'</div>';}
+  return '<div class="box"><div class="t">Predict</div><p style="margin:6px 0;font-size:14px">'+esc(ch.q)+'</p><div class="gv" id="gV">'+esc(M[S0.m].fmt(mid))+'</div>'+(r.done?'':'<p class="mute" style="font-size:12px;margin:2px 0 6px">Drag the slider, or type your guess in the box. Then lock it in.</p>')+'<input type="range" id="gR" data-act="guess" min="'+ch.min+'" max="'+ch.max+'" step="'+ch.step+'" value="'+mid+'"'+(r.done?' disabled':'')+' aria-label="Your guess">'+(r.done?'':'<label class="mute" for="gN" style="font-size:12px;display:block;margin:8px 0 3px">Or type a number</label><input type="number" id="gN" data-act="guessN" inputmode="decimal" min="'+ch.min+'" max="'+ch.max+'" step="any" value="'+mid+'" style="width:100%;box-sizing:border-box;padding:8px 10px;font-size:15px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font-family:inherit">')+(r.done?'':'<button class="btn" data-act="lockGuess" style="margin-top:6px">Lock in my guess</button>')+fb+'</div>';}
  const multi=ch.type==='wrong';let fb='';
  if(r.done){fb='<div class="fb '+(r.good?'good':'bad')+'">'+esc(r.msg)+'</div>';}
  return '<div class="box"><div class="t">'+(multi?'Is TESSERA wrong? Choose every problem':'Evidence task')+'</div>'+(multi?'<div class="claim">"'+esc(ch.claim)+'"</div>':'<p style="margin:6px 0;font-weight:600;font-size:14px">'+esc(ch.q)+'</p>')+
@@ -815,7 +815,7 @@ P.addEventListener('click',e=>{
  else if(act==='pskip')lockPicks(true);
  else if(act==='go')goStage(+v);
  else if(act==='stop')goStop(+v);
- else if(act==='lockGuess'){const S0=STOPS[st.stop],ch=S0.ch,g=+$('gR').value,act2=V[S0.m][S0.id],acc=Math.max(0,Math.round(100-Math.abs(g-act2)/(ch.max-ch.min)*100));st.R[S0.key]={type:'predict',guess:g,acc,done:true};save();panel();drawStages();guide(acc>=85?'predict_good':'predict_miss');}
+ else if(act==='lockGuess'){const S0=STOPS[st.stop],ch=S0.ch,gn=$('gN'),g=(gn&&gn.value!==''&&isFinite(+gn.value))?Math.min(ch.max,Math.max(ch.min,+gn.value)):+$('gR').value,act2=V[S0.m][S0.id],acc=Math.max(0,Math.round(100-Math.abs(g-act2)/(ch.max-ch.min)*100));st.R[S0.key]={type:'predict',guess:g,acc,done:true};save();panel();drawStages();guide(acc>=85?'predict_good':'predict_miss');}
  else if(act==='check'){
   const S0=STOPS[st.stop],ch=S0.ch,sel=[...P.querySelectorAll('input[name=ch]:checked')].map(x=>+x.value);if(!sel.length)return;
   const prev=st.R[S0.key]||{};let r;
@@ -838,7 +838,8 @@ P.addEventListener('click',e=>{
 });
 P.addEventListener('input',e=>{
  const t=e.target,act=t.dataset.act;if(!act)return;
- if(act==='guess'){const S0=STOPS[st.stop];$('gV').textContent=M[S0.m].fmt(+t.value);}
+ if(act==='guess'){const S0=STOPS[st.stop];$('gV').textContent=M[S0.m].fmt(+t.value);if($('gN'))$('gN').value=t.value;}
+ if(act==='guessN'){const S0=STOPS[st.stop],ch=S0.ch;if(t.value===''||!isFinite(+t.value))return;const v=Math.min(ch.max,Math.max(ch.min,+t.value));$('gR').value=v;$('gV').textContent=M[S0.m].fmt(v);}
  else if(act==='note'){st.notes[STOPS[st.stop].key]=t.value;save();}
  else if(act==='alloc'){const k=t.dataset.k;let v=+t.value;const other=total()-(+st.B.alloc[k]||0);if(other+v>100){v=100-other;t.value=v;}st.B.alloc[k]=v;const c=t.closest('.cat');c.querySelector('.h b').textContent='$'+v+'M';c.querySelector('.ev').classList.toggle('hide',!v);save();budgetRefresh();}
  else if(act==='meas'){const k=t.dataset.k;st.B.meas[k]=[...P.querySelectorAll('input[data-act=meas][data-k='+k+']:checked')].map(x=>x.value);save();budgetRefresh();}
