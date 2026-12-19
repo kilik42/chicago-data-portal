@@ -587,8 +587,7 @@ function talk(id,w,m){
  let done=false;const end=()=>{if(done)return;done=true;flapStop();};
  if(HAS_AUDIO&&voiceOn&&unlocked&&LINES[id]){
   try{const a=new Audio(aSrc(id));curAudio=a;
-   if(!actx&&(window.AudioContext||window.webkitAudioContext)){actx=new (window.AudioContext||window.webkitAudioContext)();}
-   if(actx){try{const src=actx.createMediaElementSource(a);anal=actx.createAnalyser();anal.fftSize=512;abuf=new Uint8Array(anal.fftSize);src.connect(anal);anal.connect(actx.destination);if(actx.state==='suspended')actx.resume();}catch(e){anal=null;}}
+   a.volume=1;
    a.onended=end;a.onerror=()=>{curAudio=null;ttsFallback(text,end,est);};
    a.play().catch(()=>{curAudio=null;ttsFallback(text,end,est);});talkTimer=setTimeout(end,30000);return;}catch(e){}
  }
