@@ -45,7 +45,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:#0e1
 .chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mute);white-space:nowrap}
 .chip b{color:var(--ink)}
 .chip.ev{cursor:pointer;background:none}
-.chip.ev b{color:var(--gold)}
+.chip.ev b{color:var(--gold)} button.chip.yr{cursor:pointer;background:none;font-family:inherit} button.chip.yr:hover{border-color:#38c6e8} .chip.yr b{color:#38c6e8;font-weight:700}
 @media(max-width:900px){.lab{display:none}.chip.yr{display:none}}
 </style>
 <div id="splash" style="position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 65% 40%,#13233f,#0b1220 65%);display:grid;place-items:center;padding:20px">
@@ -61,7 +61,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);background:#0e1
 <header class="top"><div class="brand">CHICAGO <b>//</b> 77</div><div class="lab mono">Urban Intelligence Lab</div></header>
 <div class="bar">
 <nav class="stages" id="stages" aria-label="Stages"></nav>
-<div class="chips"><span class="chip yr">Data: census 2008-2012</span><button type="button" class="chip ev" id="evChip">Evidence <b id="evN">0</b></button></div>
+<div class="chips"><button type="button" class="chip yr" id="yrChip" title="Switch data years">Data: <b>2008-2012</b></button><button type="button" class="chip ev" id="evChip">Evidence <b id="evN">0</b></button></div>
 </div>
 
 <style>
@@ -315,6 +315,7 @@ const M={
  units:{label:'Affordable rental units',short:'Affordable units',col:8,fmt:num,unit:'units on the city list'},
  vac:{label:'Vacant properties',short:'Vacant properties',col:10,fmt:num,unit:'vacant property records'}
 };
+M.dhard={label:'Hardship change, 2012 to 2020-24',short:'Hardship change',col:99,fmt:v=>(v>0?'+':'')+Math.round(v),unit:'points (+ = more hardship than before)'};
 const MK=['hard','inc','pov','unemp','nohs','crowd','units','vac'];
 const HARD_PARTS={inc:1,pov:1,unemp:1,nohs:1,crowd:1};
 const A={},NAME={},BYNAME={},V={};
@@ -331,6 +332,16 @@ function median(k){if(MED[k]!=null)return MED[k];const v=IDS.map(i=>V[k][i]).fil
 const fmtV=(k,id)=>V[k][id]==null?'no data':M[k].fmt(V[k][id]);
 function cen(id){if(CEN[id])return CEN[id];let sx=0,sy=0,n=0;for(const r of A[id][11])for(const p of r){sx+=p[0];sy+=p[1];n++;}return CEN[id]=[sx/n,sy/n];}
 const TOP5=IDS.slice().sort((a,b)=>V.hard[b]-V.hard[a]).slice(0,5);
+/* ---------- data years ---------- */
+const Y24={"1":[34,40137,17.5,7.1,11.6,4.6,2.7,2.0],"2":[66,34688,19.4,7.3,12.8,8.5,3.0,2.4],"3":[17,56153,18.6,4.7,7.3,2.5,2.9,1.6],"4":[13,63079,9.5,5.2,5.0,2.1,2.6,1.2],"5":[8,89451,5.0,3.8,2.7,0.2,1.6,1.1],"6":[4,90815,8.2,3.4,1.8,1.1,1.0,0.6],"7":[3,114444,8.5,4.3,2.1,1.0,1.7,0.7],"8":[1,121129,9.6,3.3,1.7,1.9,1.7,0.9],"9":[14,66773,8.1,3.4,2.2,1.5,3.8,2.8],"10":[23,51351,5.4,4.4,6.4,1.4,2.2,1.4],"11":[22,49736,5.6,5.2,7.7,2.5,2.1,2.0],"12":[16,70610,4.8,4.2,3.8,1.5,2.7,1.5],"13":[48,38514,16.9,4.2,8.6,5.3,7.3,3.5],"14":[38,42952,12.0,6.9,18.1,4.0,2.9,1.6],"15":[30,43196,10.8,4.9,11.7,3.3,2.3,1.3],"16":[27,55144,10.7,6.6,9.6,2.9,2.3,1.2],"17":[31,42971,9.0,5.6,11.4,3.0,2.4,1.6],"18":[53,31438,14.6,5.8,17.7,3.9,6.4,3.5],"19":[79,26698,15.8,5.8,29.6,7.6,3.4,2.2],"20":[65,29154,13.7,5.2,25.2,7.5,3.9,3.2],"21":[26,51171,13.2,6.0,13.6,2.1,3.4,1.7],"22":[10,72417,10.5,4.5,7.2,1.7,1.9,0.9],"23":[74,27542,26.8,10.4,21.7,5.9,5.4,2.7],"24":[5,93906,8.1,3.8,4.9,1.5,1.3,0.7],"25":[75,25316,23.4,15.2,17.1,5.2,3.1,1.6],"26":[88,21156,30.6,18.9,22.3,3.8,6.0,2.7],"27":[95,24057,37.3,18.4,15.7,7.1,7.0,3.6],"28":[12,87447,16.1,6.1,4.5,3.1,2.3,1.7],"29":[86,23896,31.6,15.6,16.6,6.2,6.3,3.1],"30":[92,21849,19.7,7.2,35.4,9.1,4.1,2.6],"31":[47,44129,17.0,7.0,21.6,4.3,3.8,1.6],"32":[9,99109,11.1,5.4,3.3,3.2,2.9,1.9],"33":[6,92902,9.1,4.1,2.3,2.3,3.0,2.5],"34":[90,30368,23.5,10.6,29.3,7.4,7.6,4.6],"35":[58,36575,25.1,15.6,9.7,4.5,4.4,2.2],"36":[61,37429,37.6,14.0,9.7,1.8,13.2,3.2],"37":[99,16779,56.1,21.3,22.6,2.0,18.1,5.9],"38":[55,38990,26.1,17.2,10.3,2.1,4.9,1.8],"39":[32,66443,22.8,12.0,5.5,2.4,5.3,3.0],"40":[78,22396,41.1,17.1,13.8,3.0,8.2,3.0],"41":[18,62330,18.9,6.7,2.6,1.2,3.5,1.3],"42":[56,27109,32.4,12.9,11.5,1.2,5.4,1.5],"43":[62,31376,28.5,14.9,11.7,3.6,5.3,2.1],"44":[57,31388,24.3,16.7,9.8,2.2,4.8,1.6],"45":[39,35761,10.4,13.4,7.7,0.3,4.6,1.9],"46":[82,25785,29.5,14.6,18.4,4.6,5.6,2.7],"47":[71,30132,26.8,18.8,13.3,0.0,20.3,4.0],"48":[43,40399,17.6,11.3,5.8,0.2,5.7,1.7],"49":[60,26997,22.7,17.4,12.0,2.0,4.0,1.5],"50":[51,33536,17.2,13.4,9.5,2.1,8.0,2.9],"51":[69,24276,30.9,15.3,15.9,2.4,11.8,2.0],"52":[73,26715,19.5,10.4,23.7,5.4,4.7,2.9],"53":[70,25288,23.5,19.8,13.1,3.4,5.9,2.8],"54":[100,15115,61.6,30.2,15.7,9.5,11.2,6.4],"55":[45,33804,9.8,9.1,13.3,1.8,4.3,2.6],"56":[36,40410,6.9,3.7,17.4,3.1,2.1,2.0],"57":[96,27741,10.6,11.5,31.7,10.9,3.8,7.5],"58":[83,26470,17.8,7.7,30.9,8.6,4.4,2.9],"59":[49,38237,14.2,8.2,21.3,2.7,4.0,2.2],"60":[40,42196,17.8,5.8,17.0,3.5,3.9,1.5],"61":[94,23861,27.1,12.6,27.9,6.9,5.8,3.4],"62":[64,32471,10.9,6.5,23.4,5.8,7.5,3.8],"63":[97,23728,15.5,11.8,34.0,9.5,4.0,3.9],"64":[42,36072,8.1,6.6,15.4,3.6,2.5,2.1],"65":[84,26508,17.8,8.0,30.1,7.6,7.3,3.5],"66":[81,24221,21.2,11.7,26.3,5.0,4.9,2.2],"67":[87,20874,32.0,16.3,22.7,3.8,5.3,2.6],"68":[91,19906,33.4,23.0,21.6,1.5,5.7,1.7],"69":[68,25868,29.8,17.1,15.0,2.0,5.6,1.8],"70":[52,30808,11.2,9.7,18.2,2.9,3.1,1.6],"71":[77,25520,28.0,17.6,13.8,3.8,4.5,1.9],"72":[19,62791,5.8,8.6,2.5,0.6,4.1,1.6],"73":[44,31874,16.2,12.3,8.7,0.7,6.2,1.5],"74":[21,51851,5.4,4.3,4.8,1.5,2.6,1.9],"75":[35,39689,17.9,9.4,5.1,1.2,6.0,1.6],"76":[29,48739,8.4,4.3,8.0,5.4,4.5,2.8],"77":[25,55919,16.4,7.6,5.8,3.8,2.3,1.2]};
+const YK=['hard','inc','pov','unemp','nohs','crowd'],V12={};for(const k of YK)V12[k]=Object.assign({},V[k]);
+for(const i of IDS)V.dhard[i]=Y24[i][0]-V12.hard[i];
+let curYr='12';const YRL={'12':'2008-2012','24':'2020-2024'};
+function effYr(){if(st.stage<=1)return '12';if(st.stage===5&&st.cs.run)return st.cs.run.yr||'12';return st.yr==='24'?'24':'12';}
+function syncYr(){const y=effYr();if(y===curYr)return;curYr=y;for(let n=0;n<YK.length;n++){const k=YK[n];for(const i of IDS)V[k][i]=y==='24'?Y24[i][n]:V12[k][i];}for(const k in RNG)delete RNG[k];for(const k in MED)delete MED[k];M.pov.label=y==='24'?'Residents below poverty':'Households below poverty';M.pov.unit=y==='24'?'of residents':'of households';M.hard.label=y==='24'?'Hardship index (1-100), recalculated 2020-24':'Hardship index (1-100)';const b=document.getElementById('yrChip');if(b)b.innerHTML='Data: <b>'+YRL[y]+'</b>';}
+const moe=(k,id)=>curYr==='24'&&(k==='pov'||k==='crowd')?Y24[id][k==='pov'?6:7]:null;
+function yrBar(){const y=effYr();return '<div class="tabs" style="margin:6px 0 8px"><button type="button" data-act="yr" data-v="12" class="'+(y==='12'?'on':'')+'">2008-2012</button><button type="button" data-act="yr" data-v="24" class="'+(y==='24'?'on':'')+'">2020-2024</button></div>'+(y==='24'?'<p class="mute" style="font-size:12px;margin:0 0 8px">2020-24: newest Census survey data (via CMAP and the Chicago Health Atlas). The hardship index was recalculated by this lab from the same six measures and ranks areas against each other. Poverty and crowding show a margin of error (&plusmn;).</p>':'');}
+
 
 /* ---------- investigations ---------- */
 const STOPS=[
@@ -523,14 +534,14 @@ function goStage(i){
 
 /* ---------- panels ---------- */
 const P=$('pbody');
-function panel(){
+function panel(){syncYr();
  const f=[pPredict,pInvestigate,pAnalyze,pAllocate,pReport,pCases][st.stage];P.innerHTML=f();P.scrollTop=0;after();
  $('evN').textContent=st.ev.length;
 }
 function after(){ if(st.stage===2&&st.tab==='correlate')scatter(); if(st.stage===3)donut(); if(st.stage===4)report(); }
 function rowsHTML(id,c,keyM){
  return MK.map(k=>{const md=median(k),rk=rankOf(k,id),w=n01(k,V[k][id])*100,mw=n01(k,md)*100,cw=c?n01(k,V[k][c])*100:null;
-  return '<div class="row'+(k===keyM?' key':'')+'"><span>'+esc(M[k].short)+' <span class="mute">#'+rk+'</span></span><span class="v">'+esc(fmtV(k,id))+(c?' <em>/ '+esc(fmtV(k,c))+'</em>':'')+'</span><div class="bar2"><i style="width:'+w.toFixed(1)+'%"></i>'+(cw!=null?'<u style="width:'+cw.toFixed(1)+'%"></u>':'')+'<s style="left:'+mw.toFixed(1)+'%"></s></div></div>';}).join('');
+  return '<div class="row'+(k===keyM?' key':'')+'"><span>'+esc(M[k].short)+' <span class="mute">#'+rk+'</span></span><span class="v">'+esc(fmtV(k,id))+(moe(k,id)!=null?' <span class="mute">&plusmn;'+moe(k,id).toFixed(1)+'</span>':'')+(c?' <em>/ '+esc(fmtV(k,c))+'</em>':'')+'</span><div class="bar2"><i style="width:'+w.toFixed(1)+'%"></i>'+(cw!=null?'<u style="width:'+cw.toFixed(1)+'%"></u>':'')+'<s style="left:'+mw.toFixed(1)+'%"></s></div></div>';}).join('');
 }
 /* 01 predict */
 function pPredict(){
@@ -575,7 +586,7 @@ function goStop(j){j=clamp(j,0,N-1);st.stop=j;save();panel();legend();flyTo(pose
 function pAnalyze(){
  const opts=k=>MK.concat(Object.keys(M).filter(x=>!MK.includes(x))).map(m=>'<option value="'+m+'"'+(m===k?' selected':'')+'>'+esc(M[m].label)+'</option>').join('');
  const tabs=[['compare','Compare'],['correlate','Correlate'],['rank','Rank'],['questions','Questions'],['data','Add 311 data']];
- let h='<div class="kick">Stage 03 / Analyze</div><div class="two" style="margin-top:8px"><div><label class="mute" style="font-size:12px" for="selH">Height</label><select id="selH" data-act="selH">'+opts(st.h)+'</select></div><div><label class="mute" style="font-size:12px" for="selC">Color</label><select id="selC" data-act="selC">'+opts(st.c)+'</select></div></div><div class="tabs">'+tabs.map(t=>'<button type="button" data-act="tab" data-v="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
+ let h='<div class="kick">Stage 03 / Analyze</div>'+yrBar()+'<div class="two" style="margin-top:8px"><div><label class="mute" style="font-size:12px" for="selH">Height</label><select id="selH" data-act="selH">'+opts(st.h)+'</select></div><div><label class="mute" style="font-size:12px" for="selC">Color</label><select id="selC" data-act="selC">'+opts(st.c)+'</select></div></div><div class="tabs">'+tabs.map(t=>'<button type="button" data-act="tab" data-v="'+t[0]+'" class="'+(st.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>';
  if(st.tab==='compare'){
   const sel=(id,act,lab)=>'<label class="mute" style="font-size:12px" for="'+act+'">'+lab+'</label><select id="'+act+'" data-act="'+act+'"><option value="">Choose...</option>'+AREAS.map(a=>'<option value="'+a[0]+'"'+(a[0]===id?' selected':'')+'>'+esc(a[1])+'</option>').join('')+'</select>';
   h+='<div class="two"><div>'+sel(st.a,'selA','Area A (cyan star)')+'</div><div>'+sel(st.b,'selB','Area B (green star)')+'</div></div><p class="mute" style="font-size:12px;margin:6px 0">Tip: click the map to set A, shift-click to set B.</p>';
@@ -588,7 +599,7 @@ function pAnalyze(){
  }else if(st.tab==='questions'){
   h+=QS.map((q,i)=>'<div class="box"><div style="font-weight:700">'+esc(q.t)+'</div><p class="mute" style="font-size:13px;margin:4px 0 8px">'+esc(q.p)+'</p><button class="btn ghost" data-act="q" data-v="'+i+'">Show this view</button></div>').join('');
  }else{
-  h+='<p style="font-size:14px;margin:0">Each link asks the Chicago Data Portal to count 2026 requests by community area and downloads a small CSV. Drop it below to add a layer.</p>'+T311.map((t,i)=>'<div class="lk"><a href="'+esc(url311(t[0]))+'" target="_blank" rel="noopener">'+esc(t[1])+', 2026</a><button class="btn ghost" data-act="copy311" data-v="'+i+'">Copy link</button></div>').join('')+'<p class="mute" style="font-size:12px">2026 counts vs. 2008-2012 census data: different years. Raw counts favor big areas.</p><div class="drop" id="drop"><div style="font-weight:600;margin-bottom:6px">Drop a CSV here, or choose one</div><input type="file" id="file" accept=".csv,text/csv" data-act="file"><div id="cfg" class="hide" style="text-align:left;margin-top:8px"><label class="mute" style="font-size:12px" for="cArea">Community area column</label><select id="cArea"></select><label class="mute" style="font-size:12px" for="cVal">Value</label><select id="cVal"></select><label class="mute" style="font-size:12px" for="cName">Layer name</label><input type="text" id="cName"><button class="btn" data-act="addLayer" style="margin-top:8px">Add to the map</button></div><div id="msg" style="margin-top:6px;font-weight:600;font-size:13px"></div></div>';
+  h+='<p style="font-size:14px;margin:0">Each link asks the Chicago Data Portal to count 2026 requests by community area and downloads a small CSV. Drop it below to add a layer.</p>'+T311.map((t,i)=>'<div class="lk"><a href="'+esc(url311(t[0]))+'" target="_blank" rel="noopener">'+esc(t[1])+', 2026</a><button class="btn ghost" data-act="copy311" data-v="'+i+'">Copy link</button></div>').join('')+'<p class="mute" style="font-size:12px">2026 counts vs. '+YRL[curYr]+' census data: different years. Raw counts favor big areas.</p><div class="drop" id="drop"><div style="font-weight:600;margin-bottom:6px">Drop a CSV here, or choose one</div><input type="file" id="file" accept=".csv,text/csv" data-act="file"><div id="cfg" class="hide" style="text-align:left;margin-top:8px"><label class="mute" style="font-size:12px" for="cArea">Community area column</label><select id="cArea"></select><label class="mute" style="font-size:12px" for="cVal">Value</label><select id="cVal"></select><label class="mute" style="font-size:12px" for="cName">Layer name</label><input type="text" id="cName"><button class="btn" data-act="addLayer" style="margin-top:8px">Add to the map</button></div><div id="msg" style="margin-top:6px;font-weight:600;font-size:13px"></div></div>';
  }
  return h;
 }
@@ -599,6 +610,7 @@ const QS=[
  {t:'The Southwest Side',p:'Height = crowded housing, color = no diploma. Find Brighton Park, Gage Park and Clearing.',h:'crowd',c:'nohs'},
  {t:'The invisible city',p:'Height = vacant properties, color = unemployment. Counts with an unknown year: what would you need before trusting this?',h:'vac',c:'unemp'}
 ];
+QS.push({t:'What changed?',p:'Switches to 2020-24. Height = change in the hardship index since 2008-12, color = crowded housing now. Taller means more hardship than before, compared with other areas. Did the areas that dropped get better, or did new people move in?',h:'dhard',c:'crowd',yr:'24'});
 function pearson(k1,k2){const ids=IDS.filter(i=>V[k1][i]!=null&&V[k2][i]!=null),n=ids.length;if(n<3)return null;const x=ids.map(i=>V[k1][i]),y=ids.map(i=>V[k2][i]);const mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my;a+=dx*dy;b+=dx*dx;c+=dy*dy;}return b&&c?a/Math.sqrt(b*c):null;}
 function scatter(){
  const svg=$('sc');if(!svg)return;const W=svg.clientWidth||360,H=260,Pd={l:52,r:10,t:10,b:38};svg.setAttribute('viewBox','0 0 '+W+' '+H);
@@ -651,7 +663,7 @@ function budgetItems(){const B=st.B,t=total(),f=CATS.filter(([k])=>+B.alloc[k]>0
 const budgetOK=()=>budgetItems().every(x=>x[0]);
 function pAllocate(){
  const B=st.B,t=total();
- return '<div class="kick">Stage 04 / Allocate</div><h2>The $100 Million Challenge</h2><p class="mute" style="font-size:13px;margin:4px 0 10px">You advise the City Council. Every dollar needs evidence.</p>'+
+ return '<div class="kick">Stage 04 / Allocate</div>'+yrBar()+'<h2>The $100 Million Challenge</h2><p class="mute" style="font-size:13px;margin:4px 0 10px">You advise the City Council. Every dollar needs evidence.</p>'+
  '<label class="mute" style="font-size:12px" for="team">Team name</label><input type="text" id="team" data-act="team" value="'+esc(B.team)+'" placeholder="Team Southwest">'+
  '<div class="alloc" style="margin-top:10px"><div><div class="tot" id="tot">$'+t+'M</div><div class="mute" style="font-size:12px" id="left">'+(t<100?'$'+(100-t)+'M left':'All $100M assigned')+'</div></div><svg id="donut" viewBox="0 0 120 120" style="width:120px;height:120px" role="img" aria-label="Allocation chart"></svg></div>'+
  CATS.map(([k,l,col])=>{const v=+B.alloc[k]||0,ms=B.meas[k]||[];return '<div class="cat" data-k="'+k+'"><div class="h"><span><span class="dot" style="background:'+col+'"></span>'+esc(l)+'</span><b>$'+v+'M</b></div><input type="range" min="0" max="100" step="5" value="'+v+'" data-act="alloc" data-k="'+k+'" aria-label="'+esc(l)+'"><div class="'+(v?'':'hide')+' ev"><div class="chiprow">'+MK.map(m=>'<label><input type="checkbox" data-act="meas" data-k="'+k+'" value="'+m+'"'+(ms.includes(m)?' checked':'')+'>'+esc(M[m].short)+'</label>').join('')+'</div><textarea data-act="why" data-k="'+k+'" placeholder="Why here? Use numbers.">'+esc(B.why[k]||'')+'</textarea></div></div>';}).join('')+
@@ -680,10 +692,10 @@ function pReport(){
 function report(){
  const L=[],B=st.B;
  L.push('CHICAGO // 77 EVIDENCE BRIEF');L.push('Team: '+(B.team||'(no team name)'));
- L.push('Data: Chicago Data Portal. Census indicators 2008-2012; affordable rental housing list; vacant property records (year unknown).');L.push('');
+ L.push('Data: '+(curYr==='24'?'2020-2024 American Community Survey via CMAP and Chicago Health Atlas (hardship index recalculated by this lab)':'Chicago Data Portal. Census indicators 2008-2012')+'; affordable rental housing list; vacant property records (year unknown).');L.push('');
  L.push('PREDICTION: highest hardship');
  L.push(st.predRes?'My picks: '+st.predRes.picks.map(i=>NAME[i]).join(', ')+' -> '+st.predRes.hits+' of 5 correct':'(skipped)');
- L.push('Actual top 5: '+TOP5.map(i=>NAME[i]+' ('+V.hard[i]+')').join(', '));L.push('');
+ L.push('Actual top 5: '+TOP5.map(i=>NAME[i]+' ('+V12.hard[i]+', 2008-12)').join(', '));L.push('');
  L.push('INVESTIGATIONS');
  STOPS.forEach((s,i)=>{const r=st.R[s.key]||{};let res='not answered';
   if(r.done){if(s.ch.type==='predict')res='guessed '+M[s.m].fmt(r.guess)+', actual '+fmtV(s.m,s.id)+' ('+r.acc+'%)';else if(s.ch.type==='task')res=r.first?'correct on first try':'needed another try';else res='caught '+r.hit+' of 3 AI mistakes';}
@@ -749,7 +761,7 @@ function pCases(){
  const c=st.cs.run;
  if(!c){
   const cnt=k=>st.cs.hist.filter(h=>h.key===k).length;
-  return '<div class="kick">Stage 06 / Case desk</div><h2>Open a case</h2><p class="mute" style="margin:6px 0 10px">Each case gives you two conditions. Find a community area that meets both, prove it with numbers, catch the analyst\'s mistake and make a recommendation. New targets every time.</p>'+
+  return '<div class="kick">Stage 06 / Case desk</div>'+yrBar()+'<h2>Open a case</h2><p class="mute" style="margin:6px 0 10px">Each case gives you two conditions. Find a community area that meets both, prove it with numbers, catch the analyst\'s mistake and make a recommendation. New targets every time.</p>'+
   CASES.map((C,i)=>'<div class="box"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><div class="t">0'+(i+1)+' / '+esc(C.title)+'</div><p class="mute" style="font-size:13px;margin:4px 0 0">'+esc(C.brief)+'</p></div><button class="btn" style="flex-shrink:0" data-act="cNew" data-v="'+i+'">'+(cnt(C.key)?'Again':'Open')+'</button></div>'+(cnt(C.key)?'<p class="mute" style="font-size:12px;margin:6px 0 0">Solved '+cnt(C.key)+'x</p>':'')+'</div>').join('')+
   (st.cs.hist.length?'<h3>Case archive ('+st.cs.hist.length+')</h3>'+st.cs.hist.map((h,i)=>'<div class="evi"><span><b>'+esc(h.id)+'</b> '+esc(h.title)+': '+esc(h.area)+' / '+h.score+'/100</span><button data-act="cCopy" data-v="'+i+'" aria-label="Copy case file">Copy</button></div>').join('')+'<p class="mute" id="cMsg" style="font-size:12px"></p>':'');
  }
@@ -770,7 +782,7 @@ function pCases(){
 }
 function caseAct(act,v,b){
  const c=st.cs.run;
- if(act==='cNew'){const nc=makeCase(+v);if(!nc){guide('I could not build that case. Try again.','glitch');return;}st.cs.run=nc;save();panel();legend();flyTo(poseOver(),1800);guide('New case. Two conditions, one city. Watch the heights and the colors, and do not trust the first tall tower you see.','curious');return;}
+ if(act==='cNew'){const nc=makeCase(+v);if(!nc){guide('I could not build that case. Try again.','glitch');return;}nc.yr=st.yr==='24'?'24':'12';st.cs.run=nc;save();panel();legend();flyTo(poseOver(),1800);guide('New case. Two conditions, one city. Watch the heights and the colors, and do not trust the first tall tower you see.','curious');return;}
  if(act==='cCopy'){const h=st.cs.hist[+v];navigator.clipboard.writeText(h.brief).then(()=>{$('cMsg').textContent='Case file copied. Paste it into your Google Doc.';}).catch(()=>{$('cMsg').textContent=h.brief;});return;}
  if(!c)return;
  if(act==='cQuit'){st.cs.run=null;save();panel();legend();return;}
@@ -792,6 +804,8 @@ function caseAct(act,v,b){
   st.cs.run=null;save();panel();legend();drawStages();guide('Case closed. Score '+s.total+' out of 100. Your case file is in the archive. Open another one, the city has 77 areas.','smirk');return;}
 }
 
+function setYr(y){st.yr=y==='24'?'24':'12';save();panel();legend();guide(st.yr==='24'?'Now showing 2020 to 2024. I recalculated the hardship index from the same six measures. Some neighborhoods moved a lot. Before you call that progress, ask who lives there now.':'Back to 2008 to 2012, the official hardship index.','curious');}
+document.getElementById('yrChip').addEventListener('click',()=>{if(st.stage<=1){guide('Predict and Investigate use 2008 to 2012 data, because those stops were written from it. Switch years in Analyze, Allocate, Report or Cases.');return;}if(st.stage===5&&st.cs.run){guide('This case uses '+YRL[st.cs.run.yr||'12']+' data. Finish or close it to switch years.');return;}setYr(st.yr==='24'?'12':'24');});
 /* ---------- panel events ---------- */
 P.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='TEXTAREA'||b.type==='range'||b.type==='file'||b.type==='checkbox'&&b.dataset.act==='meas')return;
@@ -813,7 +827,8 @@ P.addEventListener('click',e=>{
  else if(act==='tab'){st.tab=v;save();panel();}
  else if(act==='rk'){st.rk=v;panel();}
  else if(act==='pickA'){st.a=+v;st.tab='compare';save();panel();focusArea(+v);}
- else if(act==='q'){const q=QS[+v];st.h=q.h;st.c=q.c;save();panel();legend();flyTo(poseOver(),1800);guide(q.p,'curious');}
+ else if(act==='yr'){setYr(v);}
+  else if(act==='q'){const q=QS[+v];if(q.yr)st.yr=q.yr;st.h=q.h;st.c=q.c;save();panel();legend();flyTo(poseOver(),1800);guide(q.p,'curious');}
  else if(act==='saveCmp'){if(!st.a)return;const a=st.a,c=st.b;addEv(c?NAME[a]+' vs '+NAME[c]+': '+[st.h,'pov','inc'].filter((k,i,ar)=>ar.indexOf(k)===i).map(k=>M[k].short+' '+fmtV(k,a)+' vs '+fmtV(k,c)).join('; '):NAME[a]+': '+M[st.h].short+' '+fmtV(st.h,a)+' (#'+rankOf(st.h,a)+')');}
  else if(act==='saveR'){if(st.h===st.c)return;const r=pearson(st.c,st.h);addEv('Correlation of '+M[st.c].short+' and '+M[st.h].short+': r = '+(r==null?'n/a':r.toFixed(2))+((st.h==='hard'&&HARD_PARTS[st.c])||(st.c==='hard'&&HARD_PARTS[st.h])?' (circular: hardship is built from this measure)':''));}
  else if(act==='copy311'){navigator.clipboard.writeText(url311(T311[+v][0])).then(()=>{b.textContent='Copied';}).catch(()=>{b.textContent='Copy failed';});}
@@ -936,7 +951,7 @@ if(st.predDone){riseP=1;const Pp=poseOver();cam.position.set(...Pp.pos);controls
 goStage(startStage);
 if(startStage===0&&!st.predDone){$('gTxt').textContent='';guide('intro');}
 requestAnimationFrame(frame);
-window.__lab={st,makeCase,caseAct,CASES,meets,EVQ,goStage,goStop,lockPicks,togglePick,panel,legend,flyTo,poseOver,addEv,setSpin:v=>{spin=v;},scatter};
+window.__lab={st,fmtV,effYr,setYr,makeCase,caseAct,CASES,meets,EVQ,goStage,goStop,lockPicks,togglePick,panel,legend,flyTo,poseOver,addEv,setSpin:v=>{spin=v;},scatter};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>st);
 if(hot&&hot.ready)hot.ready(d=>{if(d&&d.stage!=null){Object.assign(st,d);redrawSheet();goStage(st.stage);}});
