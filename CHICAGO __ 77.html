@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHICAGO // 77</title>
+<meta name="claude:search" content="CHICAGO // 77 is a scroll-driven 3D data investigation of Chicago's 77 community areas with an AI guide named TESSERA. A paper map tilts into 3D as neighborhoods rise into towers; students predict, solve evidence tasks and catch TESSERA's mistakes at eight stops, then explore every measure, compare areas, read correlations and split a 100 million dollar city budget into a copyable report. Looks like an architect's plan sheet turning into a 3D data city, like a scrollytelling news game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efebe2;--ink:#1d1d1f;--mute:#5d5a55;--line:#cfc8ba;--red:#c8102e;--sky:#41b6e6;--blue:#0a5cff;--green:#00a05a;--gold:#c99a06;--cyan:#22c3e6;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.92}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+select,input[type=text],input[type=search]{min-height:44px;border:2px solid var(--ink);background:#fff;padding:6px 10px;width:100%;font-size:16px}
+textarea{width:100%;min-height:76px;font:15px/1.4 Inter,sans-serif;border:2px solid var(--ink);background:#fff;padding:8px;resize:vertical}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);padding:8px 14px;min-height:44px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D data map of Chicago"></canvas>
+
+<style>
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;z-index:9;pointer-events:none}
+.brand{font-size:12px;font-weight:600}
+.brand b{color:var(--red)}
+.prog{position:fixed;top:0;left:0;height:4px;background:var(--red);width:0;z-index:10}
+.hero{position:fixed;left:44px;top:84px;width:min(450px,40vw);z-index:4;transition:opacity .6s}
+.hero h1{font-size:clamp(58px,7vw,104px);margin:0 0 10px;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .tag{font-family:"Big Shoulders Display",sans-serif;font-weight:700;font-size:26px;line-height:1.1;margin:0 0 14px}
+.hero p{color:var(--mute);margin:0 0 10px;max-width:38ch}
+.cue{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;z-index:4;text-align:center;transition:opacity .6s}
+.cue b{display:block;width:2px;height:34px;background:var(--ink);margin:8px auto 0;animation:cue 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){.hero{left:18px;right:18px;top:64px;width:auto}.hero h1{font-size:60px}.hero p{font-size:15px}}
+</style>
+<div class="prog" id="prog"></div>
+<header class="top"><div class="brand mono">CHICAGO <b>//</b> 77</div><div class="brand mono" id="phase">Sheet A-1</div></header>
+<section class="hero" id="hero">
+<h1 class="big">Chicago <em>//</em> 77</h1>
+<p class="tag">One city. Seventy-seven communities. What does the data reveal?</p>
+<p>Scroll and the paper map tilts into 3D. Predict, investigate eight neighborhoods with TESSERA, catch her mistakes, then decide how the city should spend $100 million.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="skip" type="button">Skip to the explorer</button></div>
+</section>
+<div class="cue mono" id="cue">Scroll to begin<b></b></div>
+
+<style>
+/* TESSERA guide */
+.tess{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);width:min(600px,calc(100vw - 32px));background:var(--paper);border:2px solid var(--ink);display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 14px 10px 10px;z-index:6;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+.tess.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.tess .who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.tess .who span{color:var(--red)}
+.tess p{margin:2px 0 0;font-size:15px}
+.tess .vo{border:1px solid var(--ink);background:none;font:600 11px "IBM Plex Mono",monospace;padding:3px 8px;min-height:28px}
+.av{width:64px;height:64px}
+.av .halo{animation:halo 3s linear infinite;transform-origin:32px 22px}
+.av .loc{animation:locs 1.6s ease-in-out infinite}
+.talk .av .loc{animation-duration:.5s}
+@keyframes halo{to{transform:rotate(360deg)}}
+@keyframes locs{0%,100%{opacity:.75}50%{opacity:1}}
+body.explore .tess{bottom:84px}
+body.drawer-open .tess{opacity:0!important;pointer-events:none!important}
+@media(max-width:760px){.tess{grid-template-columns:44px minmax(0,1fr)}.av{width:44px;height:44px}.tess p{font-size:14px}}
+.leg{position:fixed;left:20px;top:56px;background:rgba(239,235,226,.95);border:2px solid var(--ink);padding:8px 12px;width:250px;z-index:5;font-size:13px;opacity:0;transition:opacity .5s}
+.leg.show{opacity:1}
+.leg .r{height:10px;margin:5px 0}
+.leg .e{display:flex;justify-content:space-between}
+body.explore .leg{top:106px}
+@media(max-width:760px){.leg{display:none}}
+.pins{position:fixed;inset:0;pointer-events:none;z-index:3}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;font:700 13px Inter,sans-serif;white-space:nowrap}
+.pin i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;border:2px solid var(--paper)}
+.pin span{background:var(--paper);padding:1px 6px;border:1px solid var(--ink)}
+.pin.now i{background:var(--blue)}
+.pin.money i{background:var(--gold);width:auto;padding:0 8px;border-radius:12px}
+.tip{position:fixed;pointer-events:none;background:var(--paper);border:2px solid var(--ink);padding:6px 10px;font-size:14px;display:none;max-width:250px;line-height:1.3;z-index:8}
+.tip b{display:block}
+</style>
+<div class="tess" id="tess" aria-live="polite">
+<svg class="av" viewBox="0 0 64 64" aria-hidden="true">
+<circle cx="32" cy="32" r="31" fill="#1d1d1f"/>
+<g class="halo"><path d="M14 20 A20 7 0 0 1 44 15" stroke="#22c3e6" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M48 17 A20 7 0 0 1 50 23" stroke="#22c3e6" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+<path d="M12 64 C12 48 20 42 32 42 C44 42 52 48 52 64 Z" fill="#6e1423"/>
+<path d="M17 52 C20 44 25 41 32 41 C39 41 44 44 47 52" fill="none" stroke="#8a2032" stroke-width="3"/>
+<ellipse cx="32" cy="31" rx="10" ry="12" fill="#b07a55"/>
+<g class="loc" stroke-linecap="round" stroke-width="3" fill="none"><path d="M22 26 C18 34 19 42 17 48" stroke="#e8364a"/><path d="M24 22 C20 30 23 40 21 47" stroke="#ffffff"/><path d="M42 26 C46 34 45 42 47 48" stroke="#e8364a"/><path d="M40 22 C44 30 41 40 43 47" stroke="#ffffff"/><path d="M24 21 C28 15 36 15 40 21" stroke="#e8364a"/></g>
+<rect x="24" y="28" width="7" height="5" rx="1.5" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><rect x="33" y="28" width="7" height="5" rx="1.5" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><path d="M31 30 h2" stroke="#1d1d1f" stroke-width="1.5"/>
+<path d="M29 38 q3 2 6 0" stroke="#5a2f22" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>
+<div><div class="who mono"><span>TESSERA</span><button type="button" class="vo" id="voice" aria-pressed="false">Voice: off</button></div><p id="tessT"></p></div>
+</div>
+<div class="leg" id="leg"><b id="legT"></b><div class="r" id="legR"></div><div class="e"><span id="legLo"></span><span id="legHi"></span></div><div class="small" id="legH"></div></div>
+<div class="pins" id="pins"></div>
+<div class="tip" id="tip"></div>
+
+<style>
+/* prediction panel */
+.pred{position:fixed;left:44px;top:84px;width:min(400px,calc(100vw - 32px));background:var(--paper);border:2px solid var(--ink);padding:16px 18px;z-index:7;display:none}
+.pred.show{display:block}
+.pred h2{font-size:40px;margin:0 0 6px}
+.pred ol{margin:8px 0;padding-left:20px;min-height:24px}
+.pred li{font-weight:600}
+.pred .cnt{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:40px;color:var(--red);line-height:1}
+@media(max-width:760px){.pred{left:0;right:0;top:auto;bottom:0;width:auto;border-width:2px 0 0}}
+.rail{position:fixed;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;z-index:5;transition:opacity .5s}
+.rail button{background:none;border:0;border-left:3px solid rgba(29,29,31,.25);padding:4px 10px;text-align:left;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);min-height:28px}
+.rail button.on{border-left-color:var(--red);color:var(--ink)}
+.rail button.done::after{content:" *";color:var(--green)}
+.rail button:hover{color:var(--ink)}
+@media(max-width:1000px){.rail{display:none}}
+</style>
+<section class="pred" id="pred" aria-live="polite">
+<div class="mono small" style="color:var(--red)">Warm-up / Predict</div>
+<h2 class="big">Where is hardship highest?</h2>
+<p style="margin:0 0 8px">Click the <b>5 community areas</b> you think have the highest hardship index. Click again to remove one. The numbers on the map are community area numbers.</p>
+<div style="display:flex;align-items:baseline;gap:8px"><span class="cnt" id="pCnt">0 / 5</span><span class="small">picked</span></div>
+<ol id="pList"></ol>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="pGo" type="button" disabled>Lock in my picks</button><button class="btn ghost" id="pSkip" type="button">Skip</button></div>
+</section>
+<nav class="rail" id="rail" aria-label="Walk sections"></nav>
+
+<style>
+.card{position:fixed;right:20px;top:56px;width:min(400px,92vw);max-height:calc(100vh - 72px);overflow:auto;background:var(--paper);border:2px solid var(--ink);z-index:6;padding:16px 18px;opacity:0;transform:translateX(30px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;overscroll-behavior:contain}
+.card.show{opacity:1;transform:none;pointer-events:auto}
+.card .no{font-size:12px;color:var(--red);font-weight:600}
+.card h2{font-size:40px;margin:4px 0 2px}
+.card .aka{font-size:14px;color:var(--mute);margin-bottom:10px}
+.say{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;background:#1d1d1f;color:#fff;padding:10px;margin-bottom:12px;font-size:15px}
+.say svg{width:40px;height:40px}
+.say b{display:block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--cyan)}
+.stat{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;margin-bottom:10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.stat b{font-family:"Big Shoulders Display",sans-serif;font-size:44px;line-height:1}
+.stat span{font-size:13px;text-align:right}
+.card p{margin:0 0 10px;font-size:15px}
+.card label,.side label,.drawer label{display:block;font-size:12px;margin:12px 0 4px;font-weight:600}
+.card .nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px;position:sticky;bottom:-16px;background:var(--paper);padding:8px 0;border-top:1px solid var(--line)}
+.card h3{font-size:22px;margin:16px 0 0}
+.chal{border:2px solid var(--ink);background:#fff;padding:12px;margin:0 0 12px}
+.chal .t{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.chal .claim{border-left:4px solid var(--cyan);background:#f2fbfe;padding:8px 10px;margin:8px 0;font-weight:600}
+.chal .opt{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-top:1px solid #eee;font-size:15px;cursor:pointer}
+.chal .opt input{margin-top:4px;width:18px;height:18px;flex:none}
+.chal .opt.ok{background:#e3f6ec}
+.chal .opt.no{background:#fde7ea}
+.chal .fb{margin-top:8px;font-weight:600}
+.chal .fb.good{color:var(--green)}
+.chal .fb.bad{color:var(--red)}
+.chal input[type=range]{width:100%;height:32px;accent-color:var(--red)}
+.chal .gv{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:34px}
+.hide{display:none!important}
+@media(max-width:760px){.card{top:auto;bottom:0;right:0;width:100%;max-height:58vh;border-width:2px 0 0}.card h2{font-size:32px}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row.key{background:#fff;padding-inline:6px;margin-inline:-6px}
+.row .v{font-weight:800;text-align:right}
+.row .v em{font-style:normal;color:var(--green)}
+.bar{grid-column:1/-1;height:7px;background:#e2dccf;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
+.bar u{position:absolute;left:0;bottom:0;height:3px;background:var(--green)}
+.bar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+</style>
+<section class="card" id="card" aria-live="polite">
+<div class="no mono" id="cNo"></div>
+<h2 class="big" id="cName"></h2>
+<div class="aka" id="cAka"></div>
+<div class="say"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#avMini"/></svg><div><b>TESSERA</b><span id="cSay"></span></div></div>
+<div id="cChal"></div>
+<div id="cReveal">
+<div class="stat"><b id="cVal"></b><span id="cLab"></span></div>
+<p id="cText"></p>
+</div>
+<label for="cNotes" class="mono">Your notes for this stop</label>
+<textarea id="cNotes" placeholder="What do you notice? What do you wonder?"></textarea>
+<div id="cMeas">
+<h3 class="big">All 8 measures</h3>
+<label for="cCmp">Compare with</label>
+<select id="cCmp"></select>
+<div id="cRows"></div>
+<p class="small" style="margin-top:8px">Blue = this stop. Green = comparison. Black tick = median of all 77 areas. Rank #1 = highest value.</p>
+</div>
+<div class="nav"><button class="btn ghost" id="cPrev" type="button">Back</button><button class="btn" id="cNext" type="button">Next stop</button></div>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="avMini"><circle cx="32" cy="32" r="31" fill="#2a2a2e"/><path d="M14 20 A20 7 0 0 1 44 15" stroke="#22c3e6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 64 C12 48 20 42 32 42 C44 42 52 48 52 64 Z" fill="#6e1423"/><ellipse cx="32" cy="31" rx="10" ry="12" fill="#b07a55"/><g stroke-linecap="round" stroke-width="3" fill="none"><path d="M22 26 C18 34 19 42 17 48" stroke="#e8364a"/><path d="M42 26 C46 34 45 42 47 48" stroke="#e8364a"/><path d="M24 21 C28 15 36 15 40 21" stroke="#fff"/></g><rect x="24" y="28" width="7" height="5" rx="1.5" fill="none" stroke="#111" stroke-width="1.5"/><rect x="33" y="28" width="7" height="5" rx="1.5" fill="none" stroke="#111" stroke-width="1.5"/></g></defs></svg>
+
+<style>
+.fin{position:fixed;inset:0;display:grid;place-items:center;z-index:8;background:rgba(239,235,226,.6);opacity:0;pointer-events:none;transition:opacity .6s;padding:16px}
+.fin.show{opacity:1;pointer-events:auto}
+.fin .box{background:var(--paper);border:2px solid var(--ink);padding:22px 24px;width:min(580px,100%);max-height:90vh;overflow:auto}
+.fin h2{font-size:52px;margin:0 0 8px}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.score div{border:2px solid var(--ink);padding:8px;text-align:center}
+.score b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:38px;line-height:1;color:var(--red)}
+.score span{font-size:12px}
+.fin .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+</style>
+<section class="fin" id="fin" aria-live="polite">
+<div class="box">
+<h2 class="big">Walk complete</h2>
+<p style="margin:0">Eight stops. Now you run the city: test your own questions, then take the $100 Million Challenge.</p>
+<div class="score" id="score"></div>
+<div class="row2"><button class="btn" id="goExplore" type="button">Explore the data</button><button class="btn ghost" id="goBudget" type="button">$100M Challenge</button><button class="btn ghost" id="again" type="button">Walk again</button></div>
+</div>
+</section>
+
+<style>
+.side{position:fixed;right:16px;top:56px;bottom:80px;width:360px;overflow:auto;z-index:6;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.box2{background:var(--paper);border:2px solid var(--ink);padding:12px 14px}
+.box2 label:first-child{margin-top:0}
+.prof h3{font-size:32px;margin:0}
+.prof .sub{color:var(--mute);font-size:14px;margin-bottom:6px}
+.tools{position:fixed;left:50%;bottom:16px;width:max-content;transform:translateX(-50%) translateY(20px);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:7;opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;max-width:calc(100vw - 32px)}
+.tools button{background:var(--paper);border:2px solid var(--ink);min-height:44px;padding:6px 12px;font-weight:700;font-size:14px}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tools button.gold{background:var(--gold);border-color:var(--gold);color:#1d1d1f}
+.tools button.m{display:none}
+body.explore .side{opacity:1;transform:none;pointer-events:auto}
+body.explore .tools{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.drawer{position:fixed;left:16px;top:56px;bottom:80px;width:min(490px,calc(100vw - 32px));background:var(--paper);border:2px solid var(--ink);z-index:7;overflow:auto;padding:16px 18px;display:none;overscroll-behavior:contain}
+.drawer.show{display:block}
+.drawer h2{font-size:34px;margin:0 0 8px}
+.drawer .x{position:sticky;top:-16px;float:right;border:2px solid var(--ink);background:var(--paper);min-height:40px;min-width:40px;font-weight:800}
+.vbtn{position:fixed;left:16px;top:56px;display:flex;gap:6px;z-index:6;opacity:0;pointer-events:none;transition:opacity .6s}
+body.explore .vbtn{opacity:1;pointer-events:auto}
+.vbtn button{background:var(--paper);border:2px solid var(--ink);min-height:40px;padding:4px 12px;font-weight:700;font-size:13px}
+@media(max-width:900px){
+ .side{left:0;right:0;width:auto;top:auto;bottom:0;max-height:58vh;transform:translateY(40px);border-top:2px solid var(--ink);background:var(--paper);padding:10px;gap:8px}
+ body.explore .side{display:none}
+ body.explore.showside .side{display:flex}
+ .tools button.m{display:block}
+ .drawer{left:0;right:0;width:auto;top:auto;bottom:0;max-height:72vh}
+}
+#sc{width:100%;height:300px;display:block;color:var(--ink)}
+.rbig{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:54px;line-height:1;color:var(--red)}
+.warn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;background:#1d1d1f;color:#fff;padding:10px;margin:10px 0;font-size:14px}
+.warn svg{width:40px;height:40px}
+.warn b{display:block;font:600 11px "IBM Plex Mono",monospace;color:var(--amber,#ffb400)}
+.rank{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.rank .b{height:14px;background:var(--red)}
+.rank .lo{background:var(--sky)}
+.rank button{border:0;padding:0;min-height:28px;text-align:left;font-weight:600;background:none}
+.rank button:hover{color:var(--red);text-decoration:underline}
+.tabs{display:flex;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--ink);background:var(--paper);min-height:40px;padding:4px 12px;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.q2{border-left:6px solid var(--red);background:#fff;padding:12px 14px;margin-bottom:10px}
+.q2 h3{font-size:17px;margin:0 0 4px}
+.q2 p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;padding:6px 6px 6px 12px;margin:6px 0}
+.lk a{color:var(--blue);font-weight:600}
+.drop{border:3px dashed var(--line);padding:14px;text-align:center;margin-top:12px}
+.drop.on{border-color:var(--blue)}
+#cfg{display:none;margin-top:10px;text-align:left}
+#msg{margin-top:8px;font-weight:600}
+/* budget */
+.tot{position:sticky;top:-16px;background:var(--paper);padding:8px 0;z-index:1;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.tot .num{font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:40px;line-height:1}
+.tot .tb{height:12px;background:#e2dccf;margin-top:6px;position:relative}
+.tot .tb i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
+.cat{border:2px solid var(--ink);background:#fff;padding:10px 12px;margin:10px 0}
+.cat .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700}
+.cat .h b{font-family:"Big Shoulders Display",sans-serif;font-size:28px;color:var(--gold)}
+.cat input[type=range]{width:100%;height:32px;accent-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips label{margin:0;font-weight:600;font-size:13px;border:1.5px solid var(--ink);padding:4px 8px;display:flex;gap:5px;align-items:center;cursor:pointer;background:var(--paper)}
+.chips label:has(input:checked){background:var(--ink);color:var(--paper)}
+.chips input{width:14px;height:14px}
+.chk{list-style:none;padding:0;margin:8px 0}
+.chk li{padding:3px 0;font-size:14px}
+.chk li::before{content:"[ ] ";font-family:"IBM Plex Mono",monospace;color:var(--red)}
+.chk li.ok::before{content:"[x] ";color:var(--green)}
+#repBox{width:100%;min-height:360px;font:13px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap}
+</style>
+<div class="vbtn"><button type="button" id="vOver">Overview</button><button type="button" id="vTop">Top down</button><button type="button" id="vSpin" aria-pressed="false">Spin</button></div>
+<aside class="side" id="side" aria-label="Explorer controls">
+<div class="box2">
+<label for="selH">Tower height shows</label><select id="selH"></select>
+<label for="selC">Tower color shows</label><select id="selC"></select>
+<label for="find">Find a community area</label><input id="find" type="search" list="names" placeholder="Type a name, like Gage Park" autocomplete="off"><datalist id="names"></datalist>
+</div>
+<div class="box2 prof" id="prof" aria-live="polite"></div>
+</aside>
+<nav class="tools" id="tools" aria-label="Explorer tools">
+<button type="button" class="m" data-d="side" aria-pressed="false">Controls</button>
+<button type="button" data-d="dScatter" aria-pressed="false">Compare measures</button>
+<button type="button" data-d="dRank" aria-pressed="false">Rankings</button>
+<button type="button" data-d="dViews" aria-pressed="false">Investigations</button>
+<button type="button" data-d="dLoad" aria-pressed="false">Add 311 data</button>
+<button type="button" class="gold" data-d="dBudget" aria-pressed="false">$100M Challenge</button>
+<button type="button" data-d="dReport" aria-pressed="false">My report</button>
+<button type="button" id="replay">Replay walk</button>
+</nav>
+
+<section class="drawer" id="dScatter" aria-label="Compare measures">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big">Do they move together?</h2>
+<p class="small" id="scCap" style="margin-top:0"></p>
+<svg id="sc" role="img" aria-label="Scatter plot of the height measure against the color measure"></svg>
+<div class="rbig" id="rVal"></div>
+<p id="rTxt" style="margin:6px 0"></p>
+<div class="warn hide" id="trap"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#avMini"/></svg><div><b>TESSERA / CAREFUL</b><span id="trapT"></span></div></div>
+<p class="small">r runs from -1 to 1. Near 1: both rise together. Near -1: one rises as the other falls. Near 0: no clear pattern. A strong r does not prove one causes the other. Look for outliers: dots far from the rest.</p>
+</section>
+<section class="drawer" id="dRank" aria-label="Rankings">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big" id="rkT"></h2>
+<div class="tabs"><button type="button" id="tHi" aria-pressed="true">Highest 10</button><button type="button" id="tLo" aria-pressed="false">Lowest 10</button></div>
+<div class="rank" id="rank"></div>
+</section>
+<section class="drawer" id="dViews" aria-label="Investigation views">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big">Investigation views</h2>
+<p class="small" style="margin-top:0">Each button sets up the map for one question. Look first, then open Compare measures to check r.</p>
+<div id="qs"></div>
+</section>
+<section class="drawer" id="dLoad" aria-label="Add 311 data">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big">Add fresh 311 data</h2>
+<p style="margin:0;font-size:15px">Each link asks the Chicago Data Portal to count 2026 requests by community area and downloads a small CSV file. Drop that file below to add it as a layer.</p>
+<div id="links"></div>
+<p class="small">These are 2026 counts. The census measures are from 2008-2012. Raw counts also favor big, crowded areas, so be careful comparing them.</p>
+<div class="drop" id="drop">
+<p style="margin:0 0 8px;font-weight:600">Drop a CSV here, or choose one</p>
+<input type="file" id="file" accept=".csv,text/csv">
+<div id="cfg">
+<label for="cArea">Community area column</label><select id="cArea"></select>
+<label for="cVal2">Value</label><select id="cVal2"></select>
+<label for="cName2">Name for this layer</label><input type="text" id="cName2" placeholder="Pothole requests 2026">
+<button type="button" class="btn" id="cAdd" style="margin-top:10px">Add to the map</button>
+</div>
+<div id="msg" aria-live="polite"></div>
+</div>
+<p class="small" style="margin-top:14px">Built-in data: Chicago Data Portal. Census Data - Selected socioeconomic indicators 2008-2012; Affordable Rental Housing Developments (earlier export); vacant property records by community area (year not documented); Boundaries - Community Areas (simplified).</p>
+</section>
+<section class="drawer" id="dBudget" aria-label="100 million dollar challenge">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big">The $100 Million Challenge</h2>
+<p style="margin:0 0 6px;font-size:15px">You advise the City Council. Split $100 million across six areas, choose up to 3 priority community areas, and back every dollar with evidence: at least 3 measures for each funded area.</p>
+<label for="bTeam">Team name</label><input type="text" id="bTeam" placeholder="Team Lakefront">
+<div class="tot"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="num" id="bTot">$0M</span><span id="bLeft" class="small"></span></div><div class="tb"><i id="bBar"></i></div></div>
+<div id="bCats"></div>
+<h3 class="big" style="font-size:24px;margin:14px 0 0">Priority community areas</h3>
+<p class="small" style="margin:2px 0">They glow gold on the map. Tip: click a tower first, then use "Add selected area".</p>
+<div id="bAreas"></div>
+<button type="button" class="btn ghost" id="bAddSel" style="margin-top:6px">Add selected area</button>
+<label for="bLim">Limits of our evidence (old data, counts vs. rates, what is missing)</label>
+<textarea id="bLim"></textarea>
+<ul class="chk" id="bChk"></ul>
+<button type="button" class="btn" id="bRep">Build my report</button>
+</section>
+<section class="drawer" id="dReport" aria-label="My report">
+<button class="x" type="button" data-close>X</button>
+<h2 class="big">My investigation report</h2>
+<p style="margin:0 0 8px;font-size:15px">Everything from your walk and budget in one place. Copy it into your Google Doc to turn it in.</p>
+<button type="button" class="btn" id="repCopy">Copy report</button> <span id="repMsg" style="font-weight:600"></span>
+<textarea id="repBox" readonly aria-label="Report text" style="margin-top:10px"></textarea>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const AREAS=[
+[1,"Rogers Park",39,23939,23.6,8.7,18.2,7.7,517,4,26,[[[84,699],[10,698],[-6,747],[-14,775],[-15,794],[23,793],[12,804],[10,809],[49,809],[51,803],[53,802],[54,793],[53,792],[55,789],[56,782],[63,761],[78,740],[82,737],[83,738],[80,735],[75,735],[75,732],[77,726],[75,726],[77,719],[79,713],[81,705]]]],
+[2,"West Ridge",46,23040,17.2,8.8,20.8,7.8,310,5,10,[[[-15,794],[-14,775],[-6,746],[10,698],[17,699],[17,667],[-32,665],[-31,633],[-89,633],[-99,676],[-102,695],[-98,696],[-96,792]]]],
+[3,"Uptown",20,35787,24.0,8.9,11.8,3.8,1042,16,19,[[[129,508],[59,506],[52,522],[47,538],[20,537],[19,602],[95,603],[112,609],[111,608],[112,587],[116,578],[124,568],[122,567],[123,566],[124,567],[131,561],[141,557],[159,553],[160,560],[163,568],[160,569],[160,567],[159,568],[161,570],[162,569],[163,568],[160,556],[160,548],[163,545],[161,541],[152,537],[144,529],[132,529],[132,527],[132,529],[130,532],[130,534],[137,532],[142,533],[147,537],[148,542],[143,543],[129,541],[126,539],[125,536],[128,531],[127,528],[129,528],[127,528],[127,523]]]],
+[4,"Lincoln Square",17,37524,10.9,8.2,13.4,3.4,17,2,28,[[[18,667],[20,537],[-49,536],[-52,545],[-70,568],[-77,580],[-89,633],[-31,633],[-32,665]]]],
+[5,"North Center",6,57123,7.5,5.2,4.5,0.3,62,2,11,[[[22,408],[-9,408],[-12,413],[-18,415],[-28,426],[-34,428],[-38,437],[-45,443],[-51,456],[-56,486],[-48,504],[-47,517],[-49,536],[20,537]]]],
+[6,"Lake View",5,60058,11.4,4.7,2.6,1.1,290,6,19,[[[129,508],[141,475],[156,452],[154,452],[151,456],[146,455],[141,468],[133,470],[129,476],[126,477],[133,468],[131,464],[137,455],[138,448],[142,441],[143,443],[143,441],[148,441],[149,443],[150,445],[149,445],[149,446],[150,445],[151,450],[153,449],[154,439],[158,430],[159,424],[164,414],[164,409],[163,411],[161,409],[153,411],[22,408],[20,537],[47,538],[52,522],[59,506]]]],
+[7,"Lincoln Park",2,71551,12.3,5.1,3.6,0.8,0,0,13,[[[153,411],[162,409],[164,406],[163,395],[164,389],[167,383],[165,379],[166,369],[169,366],[171,367],[168,365],[171,358],[173,360],[169,357],[173,352],[175,353],[171,350],[175,345],[176,346],[173,343],[177,338],[179,340],[176,337],[189,326],[197,326],[197,324],[198,330],[196,331],[198,331],[199,330],[199,327],[198,325],[197,324],[189,321],[184,316],[178,316],[177,317],[175,315],[77,313],[73,326],[71,330],[63,337],[56,334],[54,335],[51,344],[39,363],[26,366],[19,373],[17,383],[12,387],[1,391],[-3,401],[-9,407]]]],
+[8,"Near North Side",1,88669,12.9,7.0,2.5,1.9,682,10,87,[[[184,316],[182,311],[182,306],[187,283],[193,274],[202,270],[220,235],[225,236],[232,249],[257,249],[258,236],[233,235],[233,231],[263,232],[270,231],[270,227],[264,227],[263,226],[234,226],[234,218],[228,218],[227,224],[199,223],[199,222],[223,222],[224,219],[219,214],[206,214],[182,216],[174,210],[147,210],[141,204],[137,209],[135,218],[128,230],[119,239],[119,250],[116,255],[104,257],[93,265],[80,270],[78,277],[72,288],[75,305],[69,305],[70,309],[77,313],[175,315],[177,317],[178,316]]]],
+[9,"Edison Park",8,40959,3.3,6.5,7.4,1.1,0,0,0,[[[-420,791],[-421,687],[-432,687],[-432,695],[-469,694],[-469,758],[-464,758],[-464,760],[-465,760],[-465,776],[-469,776],[-468,790]]]],
+[10,"Norwood Park",21,32875,5.4,9.0,11.5,2.0,84,1,1,[[[-332,696],[-341,696],[-341,690],[-325,680],[-325,632],[-357,632],[-358,570],[-406,569],[-407,567],[-422,567],[-422,595],[-454,594],[-454,578],[-461,577],[-461,589],[-463,589],[-462,593],[-487,593],[-487,589],[-503,588],[-503,592],[-509,592],[-510,599],[-520,598],[-519,647],[-475,639],[-469,694],[-432,695],[-432,687],[-421,687],[-421,711],[-416,711],[-416,714],[-402,714],[-402,711],[-397,711],[-396,707],[-389,707],[-389,712],[-369,712],[-367,709],[-366,710],[-359,706],[-350,706],[-347,708],[-342,708],[-339,718],[-337,721],[-334,719],[-333,715]]]],
+[11,"Jefferson Park",25,27751,8.6,12.4,13.4,2.7,73,1,5,[[[-241,566],[-268,565],[-270,564],[-290,565],[-290,569],[-358,568],[-357,632],[-325,632],[-325,680],[-341,690],[-341,696],[-332,696],[-330,693],[-321,695],[-318,693],[-310,694],[-304,692],[-302,689],[-303,685],[-306,681],[-310,679],[-311,677],[-308,671],[-302,670],[-304,664],[-300,659],[-292,658],[-291,661],[-288,663],[-284,664],[-279,660],[-274,664],[-272,664],[-271,658],[-273,654],[-271,653],[-268,654],[-249,607],[-250,608],[-249,586],[-242,586]]]],
+[12,"Forest Glen",11,44164,7.5,6.8,4.9,1.1,0,0,5,[[[-296,729],[-285,722],[-284,724],[-290,728],[-290,744],[-271,744],[-273,715],[-242,696],[-154,695],[-172,664],[-175,664],[-180,656],[-194,647],[-193,631],[-222,631],[-224,634],[-226,635],[-225,575],[-224,568],[-225,566],[-241,566],[-242,586],[-249,586],[-250,608],[-249,607],[-268,654],[-271,653],[-273,654],[-271,658],[-272,664],[-274,664],[-279,660],[-284,664],[-288,663],[-291,661],[-292,658],[-302,660],[-304,664],[-301,669],[-308,671],[-311,678],[-304,684],[-302,687],[-303,691],[-310,694],[-318,693],[-321,695],[-331,693],[-333,715],[-335,720],[-338,719],[-342,708],[-346,708],[-349,706],[-358,706],[-366,710],[-338,727],[-361,761],[-329,760],[-329,776],[-322,775],[-322,760],[-310,760],[-300,735],[-298,736]]]],
+[13,"North Park",33,26576,13.2,9.9,14.4,3.9,380,3,3,[[[-99,676],[-80,591],[-95,595],[-103,592],[-107,586],[-118,583],[-132,592],[-142,595],[-147,600],[-152,602],[-160,599],[-160,583],[-172,583],[-172,591],[-176,591],[-176,599],[-226,598],[-226,635],[-224,634],[-222,631],[-193,631],[-194,647],[-180,656],[-175,664],[-172,664],[-154,695],[-102,696]]]],
+[14,"Albany Park",53,21323,19.2,10.0,32.9,11.3,233,3,54,[[[-80,591],[-75,576],[-53,547],[-49,536],[-165,535],[-192,560],[-192,567],[-225,566],[-226,598],[-176,599],[-176,591],[-172,591],[-172,583],[-160,583],[-160,599],[-152,602],[-147,600],[-142,595],[-132,592],[-118,583],[-107,586],[-103,592],[-95,595]]]],
+[15,"Portage Park",35,24336,11.6,12.6,19.3,4.1,100,2,16,[[[-268,565],[-225,566],[-224,550],[-223,546],[-225,546],[-223,545],[-223,542],[-221,539],[-214,534],[-221,534],[-207,502],[-207,453],[-209,453],[-209,445],[-206,445],[-206,437],[-319,435],[-321,500],[-353,499],[-355,545],[-354,546],[-354,568],[-290,569],[-290,565],[-270,564]]]],
+[16,"Irving Park",34,27249,13.1,10.0,22.4,6.3,51,1,8,[[[-49,536],[-47,517],[-48,504],[-56,486],[-54,472],[-157,470],[-157,438],[-206,437],[-206,445],[-209,445],[-209,453],[-207,453],[-207,502],[-221,534],[-214,534],[-221,539],[-223,542],[-223,545],[-225,546],[-223,546],[-224,550],[-225,566],[-192,567],[-192,560],[-165,535]]]],
+[17,"Dunning",28,26282,10.6,10.0,16.2,5.2,129,1,5,[[[-319,435],[-420,433],[-420,418],[-452,417],[-453,433],[-514,431],[-515,463],[-519,463],[-520,528],[-506,528],[-504,512],[-504,496],[-422,499],[-422,503],[-379,531],[-354,532],[-353,499],[-321,500]]]],
+[18,"Montclare",50,22014,15.3,13.8,23.5,8.1,17,4,1,[[[-363,343],[-419,369],[-420,433],[-367,434],[-366,349]]]],
+[19,"Belmont Cragin",70,15461,18.7,14.6,37.3,10.8,261,5,16,[[[-203,327],[-252,333],[-278,339],[-349,338],[-362,342],[-365,346],[-366,349],[-367,434],[-206,437]]]],
+[20,"Hermosa",71,15089,20.5,13.1,41.6,6.9,0,0,6,[[[-183,438],[-158,374],[-155,374],[-154,365],[-156,365],[-155,362],[-155,349],[-149,349],[-146,341],[-147,341],[-146,333],[-143,333],[-140,326],[-189,325],[-203,327],[-206,437]]]],
+[21,"Avondale",42,20039,15.3,9.2,24.7,6.0,32,1,17,[[[-26,425],[-26,408],[-171,406],[-183,438],[-157,438],[-157,470],[-54,472],[-51,454],[-45,443],[-38,437],[-34,428]]]],
+[22,"Logan Square",23,31908,16.8,8.2,14.8,3.2,373,13,58,[[[-9,408],[-3,401],[1,391],[12,387],[17,383],[19,373],[26,366],[39,363],[51,344],[54,334],[42,328],[8,328],[8,330],[-8,330],[-8,325],[-10,327],[-140,326],[-143,333],[-146,333],[-147,341],[-146,341],[-149,349],[-155,349],[-155,362],[-156,365],[-154,365],[-155,374],[-158,374],[-171,406],[-26,408],[-26,425],[-20,416],[-11,413]]]],
+[23,"Humboldt Park",85,13781,33.9,17.3,35.4,14.8,827,33,553,[[[-38,213],[-201,211],[-203,265],[-203,327],[-188,325],[-73,327],[-73,310],[-90,310],[-88,262],[-73,262],[-73,249],[-74,250],[-74,246],[-55,246],[-55,240],[-39,231]]]],
+[24,"West Town",10,43198,14.7,6.6,12.9,2.3,478,19,111,[[[77,313],[70,309],[69,305],[75,305],[72,288],[78,277],[80,270],[93,265],[104,257],[116,255],[119,250],[119,239],[127,230],[135,217],[118,217],[118,215],[108,215],[108,217],[-22,215],[-28,213],[-38,213],[-39,231],[-55,240],[-55,246],[-74,246],[-74,250],[-73,249],[-73,262],[-88,262],[-90,310],[-73,310],[-73,327],[-10,327],[-8,325],[-8,330],[8,330],[8,328],[42,328],[62,337],[73,328]]]],
+[25,"Austin",73,15957,28.6,22.6,24.4,6.3,604,10,583,[[[-363,343],[-349,338],[-278,339],[-252,333],[-203,327],[-203,247],[-201,228],[-200,163],[-197,163],[-197,156],[-197,147],[-199,147],[-198,115],[-312,113],[-317,306],[-417,304],[-419,369]]]],
+[26,"West Garfield Park",92,10934,41.7,25.8,24.5,9.4,509,3,514,[[[-136,213],[-133,126],[-150,126],[-150,129],[-174,128],[-175,137],[-199,128],[-199,147],[-197,147],[-197,162],[-197,163],[-200,163],[-201,211]]]],
+[27,"East Garfield Park",83,12961,42.4,19.6,21.3,8.2,933,11,971,[[[-136,213],[-29,213],[-37,208],[-39,204],[-38,196],[-41,196],[-40,182],[-38,182],[-37,130],[-85,129],[-86,133],[-133,132]]]],
+[28,"Near West Side",15,44689,20.6,10.7,9.6,3.8,1228,13,527,[[[141,204],[139,187],[139,173],[142,161],[146,153],[150,121],[151,86],[149,78],[136,78],[136,89],[19,86],[-19,81],[-19,86],[-27,86],[-27,102],[-36,117],[-35,117],[-37,125],[-38,182],[-40,182],[-41,196],[-38,196],[-39,204],[-35,210],[-22,215],[108,217],[108,215],[118,215],[118,217],[135,217],[137,209]]]],
+[29,"North Lawndale",87,12034,43.1,21.2,27.6,7.4,1125,33,1269,[[[-133,132],[-86,133],[-85,129],[-37,130],[-36,121],[-35,117],[-36,117],[-27,102],[-26,75],[-52,68],[-52,69],[-76,68],[-76,61],[-104,60],[-103,53],[-108,52],[-140,51],[-140,41],[-197,25],[-199,128],[-175,137],[-174,128],[-150,129],[-150,126],[-133,126]]]],
+[30,"South Lawndale",96,10402,30.7,15.8,54.8,15.2,39,3,109,[[[-25,-23],[-82,-45],[-82,-48],[-194,-94],[-195,-14],[-197,25],[-140,41],[-140,51],[-108,52],[-103,53],[-104,60],[-76,61],[-76,68],[-52,69],[-52,68],[-27,75]]]],
+[31,"Lower West Side",76,16444,25.8,15.8,40.7,9.6,351,14,77,[[[149,78],[145,72],[135,63],[125,46],[122,43],[101,37],[71,32],[64,25],[54,19],[50,7],[52,-4],[45,-9],[36,-12],[1,-13],[-25,-22],[-27,86],[-19,86],[-19,81],[19,86],[136,89],[136,78]]]],
+[32,"Loop",3,65526,14.7,5.7,3.1,1.5,16,1,46,[[[228,218],[240,218],[240,215],[257,214],[233,212],[232,195],[223,195],[221,190],[211,186],[211,183],[213,183],[213,179],[211,179],[212,128],[214,125],[204,124],[202,122],[150,121],[146,150],[141,162],[139,177],[139,191],[141,205],[147,210],[174,210],[182,216],[206,214],[219,214],[224,219],[223,222],[199,222],[199,223],[227,224]]]],
+[33,"Near South Side",7,59077,13.8,4.9,7.4,1.3,1147,7,53,[[[235,21],[234,23],[212,23],[210,25],[207,25],[169,25],[168,57],[166,57],[165,79],[149,78],[151,86],[150,121],[202,122],[204,124],[220,126],[224,124],[223,118],[240,119],[243,120],[246,119],[247,116],[245,114],[245,110],[243,111],[240,107],[242,99],[245,97],[246,89],[242,88],[244,59],[236,58],[233,61],[234,74],[232,78],[233,82],[231,85],[230,91],[234,103],[231,114],[223,114],[221,103],[225,90],[224,88],[225,82],[223,81],[222,78],[223,72],[228,66],[230,58],[235,48],[234,36],[237,27]]]],
+[34,"Armour Square",82,16148,40.1,16.7,34.5,5.7,0,0,25,[[[169,25],[166,25],[167,-40],[169,-40],[169,-72],[153,-72],[146,-65],[145,-56],[144,-26],[144,-24],[146,-24],[146,-16],[145,-16],[144,16],[138,16],[138,27],[127,28],[127,32],[125,36],[127,36],[125,39],[122,38],[119,42],[124,44],[135,63],[145,72],[149,78],[165,79],[166,57],[168,57]]]],
+[35,"Douglas",47,23791,29.6,18.2,14.3,1.8,778,14,223,[[[234,23],[239,10],[239,5],[240,2],[242,3],[243,2],[241,2],[242,-2],[245,-6],[250,-5],[252,-1],[250,-5],[245,-6],[245,-12],[247,-17],[250,-22],[249,-25],[249,-27],[251,-30],[255,-32],[256,-38],[230,-39],[224,-71],[169,-72],[169,-40],[167,-40],[166,25],[207,25],[210,25],[212,23]]]],
+[36,"Oakland",78,19252,39.7,28.7,18.4,1.3,922,17,130,[[[291,-102],[243,-103],[243,-74],[244,-74],[243,-71],[224,-71],[230,-39],[256,-38],[265,-53],[273,-60],[274,-77],[282,-89],[290,-96]]]],
+[37,"Fuller Park",97,10432,51.2,33.9,26.6,3.2,100,1,293,[[[168,-72],[171,-201],[148,-201],[146,-129],[145,-129],[145,-105],[147,-105],[146,-73]]]],
+[38,"Grand Boulevard",57,23472,29.3,24.3,15.9,3.3,2201,27,781,[[[243,-74],[244,-167],[170,-168],[168,-72],[243,-71],[244,-74]]]],
+[39,"Kenwood",26,35911,21.7,15.7,11.3,2.4,120,2,95,[[[291,-102],[298,-117],[303,-123],[307,-125],[309,-132],[315,-145],[328,-158],[331,-159],[330,-166],[244,-167],[243,-103]]]],
+[40,"Washington Park",88,13785,42.1,28.6,25.4,5.6,722,15,545,[[[245,-239],[213,-240],[214,-264],[181,-265],[181,-251],[172,-251],[170,-168],[244,-167]]]],
+[41,"Hyde Park",14,39056,18.4,8.4,4.3,1.5,109,4,4,[[[330,-166],[330,-173],[332,-184],[338,-190],[345,-190],[348,-193],[347,-197],[339,-199],[335,-202],[333,-212],[337,-221],[344,-227],[339,-229],[341,-229],[341,-238],[315,-239],[311,-237],[245,-239],[244,-167]]]],
+[42,"Woodlawn",58,18672,30.7,23.4,16.5,2.9,709,16,506,[[[341,-238],[345,-249],[355,-256],[363,-259],[370,-258],[373,-245],[371,-258],[355,-264],[355,-266],[349,-269],[347,-277],[350,-282],[348,-284],[354,-286],[358,-284],[359,-280],[354,-273],[354,-269],[357,-269],[369,-281],[377,-293],[246,-296],[247,-328],[214,-296],[213,-240],[310,-238],[311,-237],[315,-239]]]],
+[43,"South Shore",55,19398,31.1,20.0,14.0,2.8,380,5,218,[[[462,-366],[443,-381],[439,-378],[424,-389],[312,-391],[280,-359],[283,-343],[288,-343],[288,-327],[291,-327],[291,-310],[289,-309],[292,-295],[377,-293],[379,-297],[386,-301],[387,-308],[390,-314],[396,-317],[400,-313],[400,-324],[396,-326],[396,-330],[399,-333],[400,-336],[401,-337],[403,-336],[406,-341],[411,-346],[415,-346],[418,-350],[436,-359],[441,-359],[452,-353],[450,-351],[443,-351],[443,-351],[450,-351],[454,-355],[456,-359]]]],
+[44,"Chatham",60,18881,27.8,24.0,14.5,3.3,162,2,103,[[[281,-456],[264,-457],[262,-473],[259,-473],[255,-497],[256,-497],[254,-505],[255,-505],[253,-515],[250,-515],[250,-519],[241,-515],[234,-511],[234,-508],[227,-506],[218,-500],[218,-496],[208,-491],[202,-488],[202,-490],[180,-491],[157,-460],[158,-458],[153,-444],[152,-427],[146,-424],[144,-427],[135,-427],[136,-403],[134,-403],[135,-396],[275,-392],[273,-412],[274,-412],[273,-424],[272,-424],[273,-435]]]],
+[45,"Avalon Park",41,24454,17.2,21.1,10.6,1.4,102,1,46,[[[288,-368],[317,-395],[379,-455],[281,-456],[274,-440],[272,-433],[274,-412],[273,-412],[275,-392],[280,-392],[280,-376],[278,-376],[279,-368]]]],
+[46,"South Chicago",75,16579,29.8,19.7,26.6,4.7,307,4,541,[[[451,-375],[450,-380],[454,-389],[463,-390],[494,-407],[498,-436],[516,-436],[465,-438],[465,-440],[498,-439],[501,-470],[500,-473],[466,-492],[460,-497],[457,-502],[454,-518],[446,-518],[313,-391],[424,-389],[439,-378],[443,-381]]]],
+[47,"Burnside",79,12515,33.0,18.6,19.3,6.8,0,0,44,[[[303,-503],[309,-520],[251,-522],[250,-515],[253,-515],[255,-505],[254,-505],[256,-497],[255,-497],[259,-473],[262,-473],[264,-457],[281,-456]]]],
+[48,"Calumet Heights",38,28887,11.5,20.0,11.0,2.1,0,0,26,[[[446,-518],[380,-519],[379,-513],[307,-516],[303,-503],[281,-456],[379,-455]]]],
+[49,"Roseland",52,17949,19.8,20.3,16.9,2.5,356,6,465,[[[250,-519],[251,-522],[255,-522],[228,-683],[126,-685],[123,-588],[155,-588],[152,-460],[153,-460],[153,-444],[158,-458],[157,-460],[180,-491],[202,-490],[202,-488],[208,-491],[218,-496],[218,-500],[227,-506],[234,-508],[234,-511],[241,-515]]]],
+[50,"Pullman",51,20588,21.6,22.8,13.1,1.5,270,2,41,[[[260,-680],[251,-683],[228,-683],[227,-682],[255,-522],[309,-520],[315,-528],[316,-569],[315,-579],[313,-585],[308,-585],[305,-596],[284,-624],[278,-635]]]],
+[51,"South Deering",65,14685,29.2,16.3,21.0,4.0,86,1,189,[[[380,-519],[454,-518],[456,-527],[454,-540],[457,-550],[455,-571],[445,-587],[446,-602],[445,-607],[452,-607],[447,-618],[448,-738],[443,-760],[449,-799],[425,-781],[409,-752],[401,-758],[400,-799],[326,-799],[312,-795],[302,-794],[262,-732],[260,-722],[259,-686],[263,-672],[284,-624],[305,-596],[308,-585],[313,-585],[315,-579],[316,-569],[315,-528],[307,-516],[379,-513]]]],
+[52,"East Side",64,17104,19.2,12.1,31.9,6.8,0,0,59,[[[515,-655],[496,-655],[496,-687],[464,-688],[464,-695],[448,-695],[447,-618],[452,-607],[445,-607],[446,-602],[445,-587],[452,-577],[456,-571],[457,-550],[454,-540],[456,-527],[454,-517],[457,-502],[460,-497],[466,-492],[500,-473],[499,-476],[500,-477],[513,-480],[515,-482],[516,-522],[514,-524],[515,-525],[514,-524],[513,-527],[514,-527],[513,-527],[512,-533],[513,-537],[516,-539],[516,-542],[509,-543],[504,-547],[502,-551],[505,-560],[509,-564],[514,-560],[503,-571],[509,-575],[512,-573],[517,-578],[515,-578],[512,-575],[510,-577],[512,-579],[513,-577],[512,-579],[513,-580],[515,-579],[514,-580],[516,-582]]]],
+[53,"West Pullman",62,16563,25.9,19.4,20.5,3.3,202,3,571,[[[205,-800],[200,-800],[201,-796],[200,-791],[192,-785],[188,-785],[178,-789],[162,-805],[147,-808],[129,-806],[129,-804],[128,-806],[110,-806],[109,-782],[128,-782],[127,-749],[63,-750],[61,-686],[225,-683]]]],
+[54,"Riverdale",98,8201,56.5,34.6,27.5,5.8,75,1,145,[[[260,-680],[259,-686],[260,-721],[262,-733],[330,-838],[335,-852],[337,-864],[208,-864],[208,-839],[198,-836],[204,-816],[207,-800],[205,-800],[225,-683],[251,-683]]]],
+[55,"Hegewisch",44,22677,17.1,9.6,19.2,3.3,116,1,37,[[[515,-655],[514,-864],[337,-864],[336,-852],[332,-843],[302,-794],[312,-795],[326,-799],[400,-799],[401,-758],[409,-752],[425,-781],[449,-799],[443,-760],[448,-738],[448,-695],[464,-695],[464,-688],[496,-687],[496,-655]]]],
+[56,"Garfield Ridge",32,26353,8.8,11.3,19.3,2.6,172,2,28,[[[-195,-79],[-191,-240],[-402,-245],[-403,-186],[-389,-180],[-241,-176],[-242,-118],[-214,-106],[-215,-79]]]],
+[57,"Archer Heights",67,16134,14.1,16.5,35.9,8.5,0,0,5,[[[-114,-60],[-112,-150],[-114,-157],[-117,-160],[-160,-184],[-160,-191],[-184,-191],[-184,-197],[-192,-198],[-194,-94]]]],
+[58,"Brighton Park",84,13089,23.6,13.9,45.1,14.4,30,1,12,[[[-14,-75],[-13,-140],[-15,-140],[-14,-157],[-79,-157],[-79,-158],[-112,-159],[-114,-62],[-82,-48],[-82,-45],[-25,-23],[-24,-59],[-23,-59],[-20,-65],[-22,-67],[-20,-69],[-20,-75]]]],
+[59,"McKinley Park",61,16954,18.7,13.4,32.9,7.2,0,0,28,[[[79,-74],[-20,-75],[-20,-69],[-22,-67],[-20,-65],[-23,-59],[-24,-59],[-25,-23],[1,-13],[39,-12],[52,-4],[58,-17],[75,-39],[74,-52],[76,-71]]]],
+[60,"Bridgeport",43,22694,18.9,13.7,22.2,4.5,85,1,52,[[[153,-72],[79,-74],[76,-71],[74,-52],[75,-39],[56,-14],[51,-2],[50,7],[54,19],[64,25],[71,32],[101,37],[113,41],[119,42],[122,38],[125,39],[127,36],[125,36],[127,32],[127,28],[138,27],[138,16],[144,16],[145,-16],[146,-16],[146,-24],[144,-24],[144,-26],[145,-56],[146,-65]]]],
+[61,"New City",91,12765,29.0,23.0,41.5,11.9,336,4,1280,[[[148,-201],[4,-204],[2,-190],[2,-155],[-15,-156],[-15,-140],[-13,-140],[-14,-75],[146,-73],[147,-105],[145,-105],[145,-129],[146,-129]]]],
+[62,"West Elsdon",69,15754,15.6,16.7,37.0,11.1,78,1,2,[[[-112,-150],[-111,-238],[-191,-240],[-192,-198],[-184,-197],[-184,-191],[-160,-191],[-160,-184],[-117,-160],[-113,-155]]]],
+[63,"Gage Park",93,12171,23.4,18.2,51.5,15.8,59,1,22,[[[2,-190],[4,-206],[2,-206],[1,-236],[-111,-238],[-112,-159],[-79,-158],[-79,-157],[2,-155]]]],
+[64,"Clearing",29,25113,8.9,9.5,18.8,2.7,0,0,14,[[[-191,-240],[-190,-304],[-206,-305],[-206,-288],[-401,-293],[-402,-245]]]],
+[65,"West Lawn",56,16907,14.9,9.6,33.6,5.8,89,1,13,[[[-108,-366],[-140,-347],[-139,-383],[-188,-384],[-204,-383],[-206,-305],[-190,-304],[-191,-240],[-109,-238]]]],
+[66,"Chicago Lawn",80,13231,27.9,17.1,31.2,7.6,341,4,103,[[[6,-364],[-91,-366],[-108,-366],[-109,-238],[3,-236],[3,-261],[5,-269],[4,-283],[5,-301],[4,-301]]]],
+[67,"West Englewood",89,11317,34.4,35.9,26.3,4.8,84,2,1292,[[[83,-203],[86,-363],[6,-364],[4,-301],[5,-301],[4,-283],[5,-269],[3,-261],[3,-236],[1,-236],[2,-206],[4,-206],[4,-204]]]],
+[68,"Englewood",94,11888,46.6,28.0,28.5,3.8,684,8,1856,[[[172,-251],[169,-251],[170,-264],[171,-265],[165,-265],[166,-298],[162,-298],[161,-314],[154,-314],[154,-322],[150,-322],[151,-354],[147,-354],[147,-362],[135,-363],[135,-371],[119,-371],[119,-362],[86,-363],[83,-203],[171,-201]]]],
+[69,"Greater Grand Crossing",66,17285,29.6,23.0,16.5,3.6,56,2,418,[[[214,-264],[214,-296],[247,-328],[246,-296],[292,-295],[289,-309],[291,-310],[291,-327],[288,-327],[288,-343],[283,-343],[280,-359],[288,-368],[279,-368],[278,-376],[280,-376],[280,-392],[133,-395],[133,-371],[135,-371],[135,-363],[147,-362],[147,-354],[151,-354],[150,-322],[154,-322],[154,-314],[161,-314],[162,-298],[166,-298],[165,-265],[171,-265],[170,-264],[169,-251],[181,-251],[181,-265]]]],
+[70,"Ashburn",37,23482,10.4,11.7,17.7,4.0,85,1,16,[[[-108,-366],[-91,-366],[5,-364],[7,-431],[10,-442],[24,-461],[-203,-466],[-204,-383],[-188,-384],[-139,-383],[-140,-347]]]],
+[71,"Auburn Gresham",74,15528,27.6,28.3,18.5,4.0,406,6,310,[[[133,-371],[133,-395],[135,-395],[134,-403],[136,-403],[135,-427],[144,-427],[146,-424],[152,-427],[153,-491],[117,-492],[117,-487],[116,-487],[106,-492],[111,-475],[48,-477],[49,-485],[39,-485],[23,-461],[24,-460],[10,-442],[8,-435],[6,-425],[5,-364],[119,-362],[119,-371]]]],
+[72,"Beverly",12,39523,5.1,8.0,3.7,0.9,0,0,30,[[[23,-461],[42,-491],[42,-493],[56,-526],[56,-530],[63,-550],[78,-589],[80,-589],[71,-621],[-54,-624],[-55,-587],[-38,-587],[-39,-559],[-6,-559],[-8,-462]]]],
+[73,"Washington Heights",48,19713,16.9,20.8,13.7,1.1,142,2,83,[[[153,-491],[155,-588],[123,-588],[124,-621],[71,-621],[80,-589],[78,-589],[63,-550],[56,-530],[56,-526],[39,-485],[49,-485],[48,-477],[111,-475],[106,-492],[116,-487],[117,-487],[117,-492]]]],
+[74,"Mount Greenwood",16,34381,3.4,8.7,4.3,1.0,0,0,3,[[[-55,-587],[-52,-672],[-65,-672],[-64,-680],[-68,-680],[-68,-689],[-84,-689],[-84,-705],[-104,-706],[-105,-689],[-197,-691],[-198,-659],[-134,-658],[-136,-561],[-108,-560],[-108,-568],[-104,-568],[-103,-592],[-71,-592],[-71,-588]]]],
+[75,"Morgan Park",30,27149,13.2,15.0,10.8,0.8,0,0,172,[[[126,-685],[61,-686],[62,-718],[44,-719],[42,-725],[38,-724],[40,-719],[-21,-720],[-19,-711],[-19,-688],[-52,-688],[-53,-656],[-40,-655],[-40,-654],[-37,-653],[-37,-624],[124,-621]]]],
+[76,"O'Hare",24,25828,15.4,7.1,10.9,3.6,0,0,0,[[[-519,647],[-520,596],[-536,596],[-536,594],[-536,592],[-524,592],[-524,581],[-520,581],[-520,576],[-536,575],[-536,584],[-552,583],[-553,559],[-520,560],[-519,463],[-515,463],[-514,431],[-563,430],[-570,438],[-577,468],[-580,478],[-580,484],[-577,493],[-553,494],[-553,512],[-591,510],[-592,513],[-593,520],[-583,541],[-580,559],[-581,569],[-578,580],[-582,586],[-586,586],[-594,581],[-599,583],[-603,589],[-666,587],[-666,518],[-706,522],[-706,490],[-742,489],[-771,497],[-771,493],[-779,495],[-780,517],[-796,522],[-803,523],[-803,503],[-817,508],[-817,526],[-836,530],[-837,552],[-845,552],[-845,561],[-856,550],[-862,550],[-862,679],[-859,679],[-855,694],[-848,708],[-831,726],[-831,717],[-814,717],[-814,712],[-798,712],[-798,729],[-776,730],[-776,746],[-774,746],[-773,730],[-755,731],[-755,747],[-749,747],[-724,737],[-716,732],[-711,733],[-711,719],[-708,720],[-707,725],[-703,725],[-697,722],[-698,718],[-727,716],[-738,723],[-738,725],[-743,725],[-743,723],[-740,723],[-728,714],[-721,714],[-721,710],[-680,701],[-679,699],[-679,686],[-665,686],[-653,644],[-650,644],[-650,632],[-643,604],[-650,604],[-650,592],[-604,592],[-601,601],[-583,624],[-583,629],[-586,639],[-582,654],[-583,659]],[[-863,699],[-863,711],[-846,711],[-853,701]],[[-841,744],[-841,729],[-844,729],[-844,716],[-842,716],[-846,712],[-847,743]]]],
+[77,"Edgewater",19,33385,18.2,9.2,9.7,4.1,504,4,28,[[[84,699],[85,690],[84,690],[85,681],[85,678],[86,677],[85,656],[96,644],[100,643],[102,647],[97,633],[97,622],[99,618],[98,617],[104,609],[109,609],[103,605],[95,603],[19,602],[17,699]]]],
+];
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);};
+const s5=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*t*(t*(t*6-15)+10);};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const pct=v=>(+v).toFixed(1)+'%';
+const num=v=>Math.round(v).toLocaleString('en-US');
+if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:40% 0 auto;text-align:center;font-weight:700">The 3D library did not load. Check the network and reload.</p>');}
+
+/* ---------- data ---------- */
+const M={
+ hard:{label:'Hardship index (1-100)',short:'Hardship index',col:2,fmt:num,unit:'score, 1 to 100'},
+ inc:{label:'Per capita income',short:'Per capita income',col:3,fmt:money,unit:'income per person'},
+ pov:{label:'Households below poverty',short:'Below poverty',col:4,fmt:pct,unit:'of households'},
+ unemp:{label:'Unemployed (age 16+)',short:'Unemployed',col:5,fmt:pct,unit:'of workers 16+'},
+ nohs:{label:'No high school diploma (25+)',short:'No HS diploma',col:6,fmt:pct,unit:'of adults 25+'},
+ crowd:{label:'Crowded housing',short:'Crowded housing',col:7,fmt:pct,unit:'of homes, more than 1 person per room'},
+ units:{label:'Affordable rental units',short:'Affordable units',col:8,fmt:num,unit:'units on the city list'},
+ vac:{label:'Vacant properties',short:'Vacant properties',col:10,fmt:num,unit:'vacant property records'}
+};
+const HARD_PARTS={inc:'income',pov:'poverty',unemp:'unemployment',nohs:'education (no diploma)',crowd:'crowded housing'};
+const A={},NAME={},BYNAME={},V={};
+function norm(s){return String(s).toUpperCase().replace(/[^A-Z]/g,'').replace('MONTCLAIRE','MONTCLARE').replace(/WASHINGTONHEIGHTS?$/,'WASHINGTONHEIGHTS');}
+for(const a of AREAS){A[a[0]]=a;NAME[a[0]]=a[1];BYNAME[norm(a[1])]=a[0];}
+for(const k in M){V[k]={};for(const a of AREAS)V[k][a[0]]=a[M[k].col];}
+const IDS=AREAS.map(a=>a[0]);
+const RNG={};
+function range(k){if(RNG[k])return RNG[k];const v=IDS.map(i=>V[k][i]).filter(x=>x!=null&&isFinite(x));return RNG[k]=[Math.min(...v),Math.max(...v)];}
+const n01=(k,v)=>{const [lo,hi]=range(k);return hi>lo?(v-lo)/(hi-lo):0;};
+const rankOf=(k,id)=>V[k][id]==null?null:1+IDS.filter(i=>V[k][i]!=null&&V[k][i]>V[k][id]).length;
+const countOf=k=>IDS.filter(i=>V[k][i]!=null).length;
+const MED={};
+function median(k){if(MED[k]!=null)return MED[k];const v=IDS.map(i=>V[k][i]).filter(x=>x!=null).sort((a,b)=>a-b);const m=v.length>>1;return MED[k]=v.length%2?v[m]:(v[m-1]+v[m])/2;}
+const fmtV=(k,id)=>V[k][id]==null?'no data':M[k].fmt(V[k][id]);
+const CEN={};
+function cen(id){if(CEN[id])return CEN[id];let sx=0,sy=0,n=0;for(const r of A[id][11])for(const p of r){sx+=p[0];sy+=p[1];n++;}return CEN[id]=[sx/n,sy/n];}
+const TOP5=IDS.slice().sort((a,b)=>V.hard[b]-V.hard[a]).slice(0,5);
+
+/* ---------- stops ---------- */
+const STOPS=[
+ {id:8,key:'nns',short:'Near North',aka:'Gold Coast, Streeterville, River North',m:'inc',
+  say:'First stop: the top of the charts. Before I show you the number, you tell me. How much does the average person here earn in a year?',
+  text:'The Gold Coast and the Magnificent Mile. Its hardship score is 1, the lowest in Chicago. Lakefront high-rises and some of the most expensive homes in the city.',
+  ch:{type:'predict',q:'Guess the per capita income (income per person, per year).',min:5000,max:100000,step:1000}},
+ {id:29,key:'nl',short:'North Lawndale',aka:'West Side',m:'pov',
+  say:'I ran the numbers on North Lawndale and honestly, I nailed this one. Check my work?',
+  text:'More than 4 in 10 households live below the poverty line. North Lawndale also has the most affordable housing developments on the city list (33). In the 1960s, residents here formed the Contract Buyers League to fight predatory home-sale contracts sold to Black families shut out of regular mortgages.',
+  ch:{type:'wrong',claim:'North Lawndale has the MOST affordable housing developments and very high poverty. So affordable housing causes poverty.',
+   opts:[['Correlation does not prove one thing causes the other.',1],['The city may build affordable housing where need is already high, so the arrow could point the other way.',1],['Poverty here has deep roots, like the contract buying of the 1960s, long before these buildings.',1],['TESSERA is right. The two numbers prove it.',0]]}},
+ {id:30,key:'sl',short:'South Lawndale',aka:'Little Village',m:'nohs',
+  say:'Little Village. Hardship 96. But hardship is a blend of measures. Open the compare tool below and find out what is really driving it.',
+  text:'The highest share of adults without a high school diploma in the city, and the second most crowded housing. Little Village is a center of Mexican-American Chicago, with one of the busiest shopping streets in the city on 26th Street.',
+  ch:{type:'task',q:'Use "Compare with" below and pick Gage Park. Which area has the higher share of adults without a high school diploma?',
+   opts:[['South Lawndale',1],['Gage Park',0],['They are exactly the same',0]],why:'South Lawndale is 54.8%, Gage Park is 51.5%. They rank #1 and #2 in the whole city.'}},
+ {id:58,key:'bp',short:'Brighton Park',aka:'Southwest Side',m:'crowd',
+  say:'Now we are on the Southwest Side, a few miles from Hancock. Guess before I reveal: what share of homes here are crowded, with more than one person per room?',
+  text:'Brighton Park ranks near the top of the city for crowded housing. Its hardship score is 84. Crowding can mean families doubling up because rent is high compared to income.',
+  ch:{type:'predict',q:'Guess the percent of homes that are crowded.',min:0,max:20,step:.5}},
+ {id:63,key:'gp',short:'Gage Park',aka:'Southwest Side',m:'hard',
+  say:'Gage Park. Hardship 93, fifth highest in Chicago. There is a number one ranking hiding in this neighborhood. Use the measure bars to find it.',
+  text:'Gage Park sits next to Brighton Park on the Southwest Side. Its hardship comes from crowding and education more than from vacant buildings: it has very few vacant property records.',
+  ch:{type:'task',q:'Gage Park ranks #1 in all of Chicago on one measure. Which one?',
+   opts:[['Crowded housing',1],['Households below poverty',0],['Vacant properties',0],['Unemployment',0]],why:'15.8% of Gage Park homes are crowded, the most of any community area.'}},
+ {id:64,key:'cl',short:'Clearing',aka:'Southwest Side, next to Midway Airport',m:'hard',
+  say:'Same side of town, just a few miles west. Gage Park was 93. Guess the hardship score for Clearing.',
+  text:'Clearing sits beside Midway Airport on the far Southwest Side. Same side of the city, very different numbers. Ask why: housing age, who could buy homes here and when, and which jobs are nearby all play a part.',
+  ch:{type:'predict',q:'Guess the hardship score (1 = least hardship, 100 = most).',min:1,max:100,step:1}},
+ {id:68,key:'eng',short:'Englewood',aka:'South Side',m:'vac',
+  say:'Englewood. Biggest number on the vacant property map. I already wrote my conclusion. Tell me if I am wrong.',
+  text:'The most vacant property records of any community area in this data (1,856). Englewood lost more than half its population after 1960 as jobs, stores and investment left.',
+  ch:{type:'wrong',claim:'Englewood has the most vacant property records, so it has the highest vacancy RATE in Chicago today.',
+   opts:[['A count is not a rate. We would need the number of buildings or homes to compare.',1],['Community areas are different sizes, so bigger places can have bigger counts.',1],['The year of these records is not documented, so "today" is not supported.',1],['Nothing is wrong. The biggest count always means the biggest rate.',0]]}},
+ {id:54,key:'riv',short:'Riverdale',aka:'Far South Side, Altgeld Gardens',m:'hard',
+  say:'Last stop. I have a big theory about money and hardship. Prove me wrong, if you can.',
+  text:'The highest hardship score in the city (98), the highest poverty rate and the lowest income per person. Riverdale includes Altgeld Gardens, public housing ringed by landfills and factories, where Hazel Johnson started a famous environmental justice movement.',
+  ch:{type:'wrong',claim:'Income and hardship have a correlation of r = -0.85. That proves income is the ONE cause of hardship. Raise incomes and hardship disappears.',
+   opts:[['The hardship index is calculated partly FROM income, so of course they match.',1],['Correlation does not prove cause.',1],['Hardship also includes education, crowding, unemployment and age, not just income.',1],['r = -0.85 is strong, so it proves cause.',0]]}}
+];
+const N=STOPS.length;
+STOPS.forEach(s=>{s.c=cen(s.id);});
+
+/* ---------- saved progress ---------- */
+let notes={},R={},pick=[],predDone=false,predRes=null;
+let B={team:'',alloc:{},meas:{},why:{},areas:[],lim:''};
+const CATS=[['housing','Affordable housing'],['edu','Education'],['infra','Infrastructure'],['jobs','Employment'],['env','Environmental improvements'],['transit','Public transportation']];
+function load(){try{const d=JSON.parse(localStorage.getItem('chi77')||'{}');apply(d);}catch(e){}}
+function apply(d){if(!d)return;if(d.notes)notes=d.notes;if(d.R)R=d.R;if(Array.isArray(d.pick))pick=d.pick.filter(i=>NAME[i]);if(d.predDone){predDone=true;predRes=d.predRes||null;}if(d.B)B=Object.assign(B,d.B);}
+const state=()=>({notes,R,pick,predDone,predRes,B});
+function save(){try{localStorage.setItem('chi77',JSON.stringify(state()));}catch(e){}}
+load();
+
+/* ---------- explorer state ---------- */
+let S={h:'hard',c:'inc',sel:null,cmp:null,rk:'hi'};
+let explore=false,cur=-1,cmpStop={},spin=false,hovered=null;
+
+/* ---------- TESSERA voice ---------- */
+let voiceOn=false,lastSaid='';
+function speak(t){
+ if(!voiceOn||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const vs=speechSynthesis.getVoices();
+  const v=vs.find(x=>/en/i.test(x.lang)&&/(female|samantha|zira|aria|jenny|google us english)/i.test(x.name))||vs.find(x=>/^en/i.test(x.lang));
+  if(v)u.voice=v;u.rate=1.02;u.pitch=1.08;
+  u.onstart=()=>$('tess').classList.add('talk');u.onend=()=>$('tess').classList.remove('talk');speechSynthesis.speak(u);}catch(e){}
+}
+function say(t,show){
+ $('tessT').textContent=t;$('tess').classList.toggle('show',!!show);
+ if(show&&t!==lastSaid){lastSaid=t;speak(t);}
+}
+$('voice').onclick=e=>{voiceOn=!voiceOn;e.currentTarget.setAttribute('aria-pressed',voiceOn);e.currentTarget.textContent='Voice: '+(voiceOn?'on':'off');if(voiceOn){lastSaid='';speak($('tessT').textContent);}else if(window.speechSynthesis)speechSynthesis.cancel();};
+
+/* ---------- renderer ---------- */
+const PAPER=new THREE.Color(0xefebe2),INK=0x1d1d1f;
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+const scene=new THREE.Scene();scene.background=PAPER.clone();
+const cam=new THREE.PerspectiveCamera(8,1,20,60000);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8b2a6,0.85));
+const sunL=new THREE.DirectionalLight(0xfff3e0,0.7);sunL.position.set(-900,1800,1200);scene.add(sunL);
+const controls=new THREE.OrbitControls(cam,canvas);
+controls.enabled=false;controls.enableDamping=true;controls.dampingFactor=.18;
+controls.rotateSpeed=.32;controls.zoomSpeed=.6;controls.panSpeed=.5;
+controls.minPolarAngle=.25;controls.maxPolarAngle=1.22;
+controls.minDistance=500;controls.maxDistance=4200;
+controls.screenSpacePanning=false;
+const BOUND={x0:-900,x1:600,z0:-850,z1:880};
+
+/* ---------- paper sheet ---------- */
+const X0=-1000,X1=1200,Y0=-1050,Y1=1150,SPAN=2200,TS=2048;
+const tx=x=>(x-X0)/SPAN*TS,ty=y=>(Y1-y)/SPAN*TS;
+function shoreline(){const bins={};for(const a of AREAS)for(const r of a[11])for(const p of r){if(p[1]<-560)continue;const b=Math.round(p[1]/30);bins[b]=Math.max(bins[b]==null?-1e9:bins[b],p[0]);}return Object.keys(bins).map(Number).sort((a,b)=>a-b).map(k=>[bins[k]+4,k*30]);}
+function drawSheet(){
+ const cv=document.createElement('canvas');cv.width=cv.height=TS;const c=cv.getContext('2d');
+ c.fillStyle='#efebe2';c.fillRect(0,0,TS,TS);
+ c.strokeStyle='rgba(29,29,31,.08)';c.lineWidth=1;
+ for(let g=-1000;g<=1200;g+=100){c.beginPath();c.moveTo(tx(g),0);c.lineTo(tx(g),TS);c.stroke();c.beginPath();c.moveTo(0,ty(g));c.lineTo(TS,ty(g));c.stroke();}
+ const sh=shoreline();
+ c.beginPath();c.moveTo(tx(sh[0][0]),ty(Y0));sh.forEach(p=>c.lineTo(tx(p[0]),ty(p[1])));c.lineTo(tx(sh[sh.length-1][0]),0);c.lineTo(TS,0);c.lineTo(TS,ty(sh[0][1]-300));c.closePath();
+ c.fillStyle='#cfe6f2';c.fill();
+ c.save();c.clip();c.strokeStyle='rgba(65,182,230,.45)';c.lineWidth=2;for(let i=-TS;i<TS*2;i+=22){c.beginPath();c.moveTo(i,0);c.lineTo(i+TS*.5,TS);c.stroke();}c.restore();
+ c.fillStyle='#1d6f96';c.font='700 46px "IBM Plex Mono", monospace';c.save();c.translate(tx(720),ty(330));c.rotate(-Math.PI/2.6);c.fillText('LAKE MICHIGAN',0,0);c.restore();
+ c.lineJoin='round';
+ for(const a of AREAS){const stop=STOPS.some(s=>s.id===a[0]),pk=pick.includes(a[0]);
+  c.beginPath();for(const r of a[11]){r.forEach((p,i)=>i?c.lineTo(tx(p[0]),ty(p[1])):c.moveTo(tx(p[0]),ty(p[1])));c.closePath();}
+  c.fillStyle=pk?'rgba(200,16,46,.35)':stop?'rgba(200,16,46,.10)':'rgba(255,255,255,.4)';c.fill();c.strokeStyle='#1d1d1f';c.lineWidth=2.2;c.stroke();}
+ c.textAlign='center';c.textBaseline='middle';
+ for(const a of AREAS){const p=cen(a[0]);c.fillStyle='rgba(29,29,31,.6)';c.font='600 17px "IBM Plex Mono", monospace';c.fillText(String(a[0]),tx(p[0]),ty(p[1]));}
+ const bx=tx(560),by=ty(-660),bw=tx(1020)-bx,bh=ty(-1010)-by;
+ c.fillStyle='#efebe2';c.fillRect(bx,by,bw,bh);c.strokeStyle='#1d1d1f';c.lineWidth=4;c.strokeRect(bx,by,bw,bh);
+ c.lineWidth=2;c.beginPath();c.moveTo(bx,by+bh*.42);c.lineTo(bx+bw,by+bh*.42);c.moveTo(bx,by+bh*.7);c.lineTo(bx+bw,by+bh*.7);c.moveTo(bx+bw*.5,by+bh*.7);c.lineTo(bx+bw*.5,by+bh);c.stroke();
+ c.textAlign='left';c.fillStyle='#1d1d1f';
+ c.font='900 58px "Big Shoulders Display", Impact, sans-serif';c.fillText('CHICAGO // 77',bx+22,by+bh*.17);
+ c.font='600 17px "IBM Plex Mono", monospace';c.fillText('77 COMMUNITY AREAS / 8 STOPS',bx+22,by+bh*.32);
+ c.font='500 15px "IBM Plex Mono", monospace';
+ ['SOURCE: CHICAGO DATA PORTAL','HEIGHT = DATA MEASURE','NUMBERS = COMMUNITY AREA NO.'].forEach((t,i)=>c.fillText(t,bx+22,by+bh*.49+i*24));
+ c.fillText('SHEET',bx+22,by+bh*.78);c.fillText('GUIDE',bx+bw*.5+22,by+bh*.78);
+ c.font='900 40px "Big Shoulders Display", Impact, sans-serif';c.fillText('A-1',bx+22,by+bh*.9);c.fillText('TESSERA',bx+bw*.5+22,by+bh*.9);
+ const nx=tx(-820),ny=ty(980);c.fillStyle='#c8102e';c.beginPath();c.moveTo(nx,ny-60);c.lineTo(nx+26,ny+30);c.lineTo(nx,ny+14);c.lineTo(nx-26,ny+30);c.closePath();c.fill();
+ c.fillStyle='#1d1d1f';c.textAlign='center';c.font='900 40px "Big Shoulders Display", Impact, sans-serif';c.fillText('N',nx,ny+68);
+ const sx=tx(-900),sy=ty(-960),w4=(200/SPAN*TS)/4;for(let i=0;i<4;i++){c.fillStyle=i%2?'#efebe2':'#1d1d1f';c.fillRect(sx+i*w4,sy,w4,12);}
+ c.strokeStyle='#1d1d1f';c.lineWidth=2;c.strokeRect(sx,sy,w4*4,12);c.textAlign='left';c.fillStyle='#1d1d1f';c.font='500 16px "IBM Plex Mono", monospace';c.fillText('0',sx,sy+34);c.fillText('5 KM',sx+w4*4-30,sy+34);
+ return cv;
+}
+const sheetTex=new THREE.CanvasTexture(drawSheet());
+sheetTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+const sheet=new THREE.Mesh(new THREE.PlaneGeometry(SPAN,SPAN),new THREE.MeshBasicMaterial({map:sheetTex}));
+sheet.rotation.x=-Math.PI/2;sheet.position.set((X0+X1)/2,0,-(Y0+Y1)/2);scene.add(sheet);
+const table=new THREE.Mesh(new THREE.PlaneGeometry(60000,60000),new THREE.MeshBasicMaterial({color:0xe5dfd2}));
+table.rotation.x=-Math.PI/2;table.position.y=-4;scene.add(table);
+const redrawSheet=()=>{sheetTex.image=drawSheet();sheetTex.needsUpdate=true;};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redrawSheet);
+
+/* ---------- star markers (Chicago flag stars) ---------- */
+function starTex(fill){const cv=document.createElement('canvas');cv.width=cv.height=128;const c=cv.getContext('2d');c.translate(64,64);c.beginPath();
+ for(let i=0;i<12;i++){const r=i%2?24:56,a=i*Math.PI/6-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fillStyle=fill;c.fill();c.lineWidth=7;c.strokeStyle='#ffffff';c.stroke();return new THREE.CanvasTexture(cv);}
+const STAR={blue:starTex('#0a5cff'),green:starTex('#00a05a'),red:starTex('#c8102e'),gray:starTex('#8f887c'),gold:starTex('#c99a06')};
+function makeStar(){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:STAR.blue,depthTest:false,transparent:true}));s.scale.set(70,70,1);s.visible=false;s.renderOrder=5;scene.add(s);return s;}
+const starSel=makeStar(),starCmp=makeStar();
+const pickStars=[0,1,2,3,4].map(makeStar);
+
+/* ---------- towers ---------- */
+const RC=[[246,215,167],[238,150,70],[200,16,46],[74,13,26]];
+function ramp(t){t=clamp(t)*(RC.length-1);const i=Math.min(RC.length-2,Math.floor(t)),f=t-i,a=RC[i],b=RC[i+1];return a.map((v,j)=>(v+(b[j]-v)*f)/255);}
+const rampCSS=t=>'rgb('+ramp(t).map(v=>Math.round(v*255)).join(',')+')';
+const MAXH=320,towers={};
+const PAPERC=new THREE.Color(0xf7f4ee),NOD=new THREE.Color(0xc9c2b4);
+const LOOPC=cen(32);let maxD=0;
+for(const a of AREAS){
+ const shapes=a[11].map(r=>new THREE.Shape(r.map(p=>new THREE.Vector2(p[0],p[1]))));
+ const geo=new THREE.ExtrudeGeometry(shapes,{depth:1,bevelEnabled:false});
+ const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0xf7f4ee}));
+ m.rotation.x=-Math.PI/2;m.scale.z=.5;m.userData.id=a[0];
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(geo,30),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.6}));
+ m.add(e);scene.add(m);
+ const c=cen(a[0]),d=Math.hypot(c[0]-LOOPC[0],c[1]-LOOPC[1]);maxD=Math.max(maxD,d);
+ towers[a[0]]={m,e,h:.5,d,col:new THREE.Color(0xf7f4ee)};
+}
+for(const id in towers)towers[id].d/=maxD;
+const tgtH=(k,id)=>V[k][id]==null?2:4+n01(k,V[k][id])*MAXH;
+const colFor=(k,id,out)=>{if(V[k][id]==null)return out.copy(NOD);const c=ramp(n01(k,V[k][id]));return out.setRGB(c[0],c[1],c[2]);};
+/* money pillars */
+const gold=new THREE.MeshLambertMaterial({color:0xd8a80c,transparent:true,opacity:.85,emissive:0x3a2a00});
+const pillars=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(34,34,1,24),gold);m.visible=false;scene.add(m);return m;});
+const moneyPins=[0,1,2].map(()=>{const d=document.createElement('div');d.className='pin money';d.innerHTML='<i></i><span></span>';d.style.display='none';$('pins').appendChild(d);return d;});
+
+/* ---------- route ---------- */
+const lead=[STOPS[0].c[0]+20,STOPS[0].c[1]+500];
+const curve=new THREE.CatmullRomCurve3([lead,...STOPS.map(s=>s.c)].map(p=>new THREE.Vector3(p[0],0,-p[1])),false,'centripetal',.5);
+const cLen=curve.getLength(),SAMP=curve.getSpacedPoints(3000);
+const stopU=[];{let from=0;STOPS.forEach(s=>{let best=from,bd=1e9;for(let j=from;j<=3000;j++){const d=Math.hypot(SAMP[j].x-s.c[0],SAMP[j].z+s.c[1]);if(d<bd){bd=d;best=j;}}stopU.push(best/3000);from=best;});}
+const dashMat=new THREE.MeshBasicMaterial({color:0xc8102e,transparent:true});
+const dashes=[];
+for(let u=stopU[0];u<1;u+=13/cLen){const p=curve.getPointAt(u),q=curve.getPointAt(Math.min(1,u+6/cLen));const ang=Math.atan2(q.z-p.z,q.x-p.x);
+ const d=new THREE.Mesh(new THREE.PlaneGeometry(8,4),dashMat);d.rotation.set(-Math.PI/2,0,-ang);d.position.set(p.x,1.5,p.z);d.userData.f=(u-stopU[0])/(1-stopU[0]);d.visible=false;scene.add(d);dashes.push(d);}
+const ringMat=new THREE.MeshBasicMaterial({color:0xc8102e,transparent:true,opacity:0});
+STOPS.forEach(s=>{const r=new THREE.Mesh(new THREE.RingGeometry(22,32,48),ringMat);r.rotation.x=-Math.PI/2;r.position.set(s.c[0],2,-s.c[1]);scene.add(r);});
+
+/* ---------- timeline ---------- */
+const T={route0:.03,route1:.10,pred:.112,lift0:.125,lift1:.31,down1:.38,walk0:.38,walkEnd:.955};
+const PLAT=.026;
+const moveSpan=(T.walkEnd-T.walk0)-PLAT*N;
+const stopP=[],stopPend=[];
+{let p=T.walk0;for(let i=0;i<N;i++){if(i>0)p+=moveSpan*(stopU[i]-stopU[i-1])/(stopU[N-1]-stopU[0]);stopP.push(p+PLAT/2);p+=PLAT;stopPend.push(p);}}
+function uAt(p){
+ if(p<=T.walk0)return stopU[0];
+ for(let i=0;i<N;i++){const a=stopP[i]-PLAT/2,b=stopPend[i];if(p<=b){if(p>=a)return stopU[i];return lerp(stopU[i-1],stopU[i],s5(stopPend[i-1],a,p));}}
+ return 1;
+}
+function segAt(p){
+ if(p<T.walk0-.001)return {i:-1,moving:false,f:0};
+ for(let i=0;i<N;i++){if(p<stopP[i]-PLAT/2)return {i,moving:true,f:i?clamp((p-stopPend[i-1])/(stopP[i]-PLAT/2-stopPend[i-1])):1};if(p<=stopPend[i])return {i,moving:false,f:1};}
+ return {i:N,moving:false,f:1};
+}
+
+/* ---------- camera poses ---------- */
+const MAPC=[-170,-30];
+const wideScr=()=>innerWidth>900;
+function planPose(){
+ const fov=7,vis=2300,half=(vis/2)/Math.min(1,cam.aspect/1.05),h=half/Math.tan(fov*Math.PI/360);
+ const visW=2*half*cam.aspect;
+ const cx=MAPC[0]-(wideScr()?visW*.16:0),cz=-MAPC[1]+(wideScr()?0:160);
+ return {pos:[cx,h,cz+.01],look:[cx,0,cz],fov,up:[0,0,-1],half};
+}
+const OV=[-120,0,60];
+function liftPose(t){
+ const P=planPose();if(t<=0)return P;
+ const e=s5(0,1,t);
+ const fov=lerp(7,40,Math.pow(e,.8)),half=lerp(P.half,1050,e),dist=half/Math.tan(fov*Math.PI/360);
+ const pol=lerp(0,1.0,s5(.08,1,t)),az=lerp(0,-.32,e);
+ const cx=lerp(P.look[0],OV[0],e),cz=lerp(P.look[2],OV[2],e);
+ return {pos:[cx+Math.sin(pol)*Math.sin(az)*dist,Math.cos(pol)*dist,cz+Math.sin(pol)*Math.cos(az)*dist+.01],look:[cx,0,cz],fov,up:[0,lerp(0,1,ss(0,.7,t)),lerp(-1,0,ss(0,.7,t))]};
+}
+const OFF=[-160,780,640];
+function walkPose(u){const t=curve.getPointAt(clamp(u)),w=wideScr()?1:0;return {pos:[t.x+OFF[0],OFF[1],t.z+OFF[2]],look:[t.x+190*w,70,t.z-40],fov:44,up:[0,1,0]};}
+const overPose=()=>liftPose(1);
+function mixPose(a,b,t){const m=(u,v)=>u.map((x,j)=>lerp(x,v[j],t));return {pos:m(a.pos,b.pos),look:m(a.look,b.look),fov:lerp(a.fov,b.fov,t),up:m(a.up,b.up)};}
+function poseAt(p){
+ if(p<=T.lift0)return planPose();
+ if(p<=T.lift1)return liftPose((p-T.lift0)/(T.lift1-T.lift0));
+ if(p<=T.down1){const t=s5(T.lift1,T.down1,p),P=mixPose(liftPose(1),walkPose(stopU[0]),t);P.pos[1]+=Math.sin(t*Math.PI)*260;return P;}
+ if(p<=T.walkEnd)return walkPose(uAt(p));
+ return mixPose(walkPose(1),overPose(),s5(T.walkEnd,.99,p));
+}
+
+/* ---------- UI build ---------- */
+function fillSelects(){const o=Object.keys(M).map(k=>'<option value="'+k+'">'+esc(M[k].label)+'</option>').join('');$('selH').innerHTML=o;$('selC').innerHTML=o;$('selH').value=S.h;$('selC').value=S.c;}
+fillSelects();
+$('names').innerHTML=AREAS.map(a=>'<option value="'+esc(a[1])+'">').join('');
+const pins=STOPS.map((s,i)=>{const d=document.createElement('div');d.className='pin';d.innerHTML='<i>'+(i+1)+'</i><span></span>';d.querySelector('span').textContent=s.short;$('pins').appendChild(d);return d;});
+const RAIL=[['Sheet',0],['Predict',T.pred],['Into 3D',T.lift1-.005],...STOPS.map((s,i)=>[(i+1)+' '+s.short,()=>stopP[i]]),['Finish',1]];
+const railB=RAIL.map(([lab,p])=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.onclick=()=>glideTo(typeof p==='function'?p():p);$('rail').appendChild(b);return b;});
+const xb=document.createElement('button');xb.type='button';xb.textContent='Explore';xb.onclick=()=>goExplore();$('rail').appendChild(xb);
+function markRail(){STOPS.forEach((s,i)=>railB[3+i].classList.toggle('done',!!(R[s.key]&&R[s.key].done)));railB[1].classList.toggle('done',predDone&&!!predRes);}
+markRail();
+
+/* ---------- prediction warm-up ---------- */
+function pList(){
+ $('pCnt').textContent=pick.length+' / 5';
+ $('pList').innerHTML=pick.map(id=>'<li>'+esc(NAME[id])+' <span class="small">('+id+')</span></li>').join('');
+ $('pGo').disabled=pick.length!==5;
+}
+function togglePick(id){const i=pick.indexOf(id);if(i>=0)pick.splice(i,1);else if(pick.length<5)pick.push(id);else{say('Five is the limit. Click one of your picks to remove it first.',true);return;}pList();redrawSheet();save();}
+function lockPicks(skip){
+ predDone=true;
+ if(!skip){const hits=pick.filter(id=>TOP5.includes(id));predRes={hits:hits.length,picks:pick.slice()};}else predRes=null;
+ save();markRail();$('pred').classList.remove('show');glideTo(T.lift1-.005);
+}
+$('pGo').onclick=()=>lockPicks(false);
+$('pSkip').onclick=()=>lockPicks(true);
+pList();
+function areaAt(x,y){
+ for(const a of AREAS){let inside=false;for(const r of a[11]){for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}}if(inside)return a[0];}
+ return null;
+}
+
+/* ---------- stop cards ---------- */
+function rowsHTML(id,c,keyM){
+ let h='';
+ for(const k in M){
+  if(V[k][id]===undefined)continue;
+  const md=median(k),rk=rankOf(k,id);
+  const w=V[k][id]==null?0:n01(k,V[k][id])*100,mw=n01(k,md)*100;
+  const cw=c&&V[k][c]!=null?n01(k,V[k][c])*100:null;
+  h+='<div class="row'+(k===keyM?' key':'')+'"><span>'+esc(M[k].short)+(rk?' <span class="small">#'+rk+' of '+countOf(k)+'</span>':'')+'</span><span class="v">'+esc(fmtV(k,id))+(c?' <em>/ '+esc(fmtV(k,c))+'</em>':'')+'</span><div class="bar"><i style="width:'+w.toFixed(1)+'%"></i>'+(cw!=null?'<u style="width:'+cw.toFixed(1)+'%"></u>':'')+'<s style="left:'+mw.toFixed(1)+'%"></s></div></div>';
+ }
+ return h;
+}
+let cmpNow=null;
+function stopRows(i){
+ const S0=STOPS[i],c=cmpStop[i]===undefined?(i>0?STOPS[i-1].id:null):cmpStop[i];
+ $('cCmp').innerHTML='<option value="">None</option>'+AREAS.filter(a=>a[0]!==S0.id).map(a=>'<option value="'+a[0]+'"'+(a[0]===c?' selected':'')+'>'+esc(a[1])+(STOPS.some(s=>s.id===a[0])?' (stop '+(STOPS.findIndex(s=>s.id===a[0])+1)+')':'')+'</option>').join('');
+ $('cRows').innerHTML=rowsHTML(S0.id,c,S0.m);cmpNow=c;
+}
+$('cCmp').addEventListener('change',e=>{if(cur<0)return;cmpStop[cur]=+e.target.value||null;stopRows(cur);});
+function chalHTML(i){
+ const S0=STOPS[i],ch=S0.ch,r=R[S0.key]||{};
+ if(ch.type==='predict'){
+  const mid=r.guess!=null?r.guess:Math.round((ch.min+ch.max)/2/ch.step)*ch.step;
+  return '<div class="chal"><div class="t">Predict</div><p style="margin:6px 0">'+esc(ch.q)+'</p><div class="gv" id="gV">'+esc(M[S0.m].fmt(mid))+'</div><input type="range" id="gR" min="'+ch.min+'" max="'+ch.max+'" step="'+ch.step+'" value="'+mid+'" aria-label="Your guess"'+(r.done?' disabled':'')+'><div class="small" style="display:flex;justify-content:space-between"><span>'+esc(M[S0.m].fmt(ch.min))+'</span><span>'+esc(M[S0.m].fmt(ch.max))+'</span></div>'+(r.done?'':'<button class="btn" id="gGo" type="button" style="margin-top:8px">Lock in my guess</button>')+'<div class="fb" id="gFb"></div></div>';
+ }
+ const multi=ch.type==='wrong';
+ return '<div class="chal"><div class="t">'+(multi?'Is TESSERA wrong? Choose every problem you see':'Evidence task')+'</div>'+(multi?'<div class="claim">"'+esc(ch.claim)+'"</div>':'<p style="margin:6px 0;font-weight:600">'+esc(ch.q)+'</p>')+
+  ch.opts.map((o,j)=>'<label class="opt" data-j="'+j+'"><input type="'+(multi?'checkbox':'radio')+'" name="ch'+i+'" value="'+j+'"'+(r.sel&&r.sel.includes(j)?' checked':'')+'>'+esc(o[0])+'</label>').join('')+
+  '<button class="btn" id="kGo" type="button" style="margin-top:8px">'+(multi?'Challenge TESSERA':'Check my answer')+'</button><div class="fb" id="kFb"></div></div>';
+}
+function showReveal(i,show){const S0=STOPS[i];$('cReveal').classList.toggle('hide',!show);$('cMeas').classList.toggle('hide',!show);}
+function bindChal(i){
+ const S0=STOPS[i],ch=S0.ch;
+ if(ch.type==='predict'){
+  const r=R[S0.key]||{};
+  $('gR').addEventListener('input',e=>{$('gV').textContent=M[S0.m].fmt(+e.target.value);});
+  const done=()=>{const g=R[S0.key].guess,act=V[S0.m][S0.id],off=Math.abs(g-act),acc=Math.max(0,Math.round(100-off/(ch.max-ch.min)*100));
+   $('gFb').className='fb '+(acc>=85?'good':'bad');$('gFb').textContent='You guessed '+M[S0.m].fmt(g)+'. The real value is '+M[S0.m].fmt(act)+'. Accuracy: '+acc+'%.';R[S0.key].acc=acc;showReveal(i,true);};
+  if(r.done){done();return;}
+  showReveal(i,false);
+  $('gGo').onclick=()=>{R[S0.key]={type:'predict',guess:+$('gR').value,done:true};$('gGo').remove();$('gR').disabled=true;done();save();markRail();
+   say(R[S0.key].acc>=85?'Okay, that was close. Nice instinct.':'Not quite. That gap between your guess and the data? That is why we check.',false);$('cSay').textContent=$('tessT').textContent;speak($('cSay').textContent);};
+  return;
+ }
+ showReveal(i,true);
+ const check=()=>{
+  const sel=[...document.querySelectorAll('input[name=ch'+i+']:checked')].map(x=>+x.value);
+  if(!sel.length){$('kFb').className='fb bad';$('kFb').textContent='Choose an answer first.';return;}
+  document.querySelectorAll('#cChal .opt').forEach(l=>{const j=+l.dataset.j,right=ch.opts[j][1]===1;l.classList.remove('ok','no');if(ch.type==='wrong'||sel.includes(j))l.classList.add(right?'ok':'no');});
+  let good,txt;
+  if(ch.type==='wrong'){const need=ch.opts.map((o,j)=>o[1]?j:-1).filter(j=>j>=0);const hit=need.filter(j=>sel.includes(j)).length,bad=sel.filter(j=>!ch.opts[j][1]).length;
+   good=bad===0&&hit===need.length;txt=good?'You caught every problem. TESSERA was wrong.':'You found '+hit+' of '+need.length+' problems'+(bad?' and agreed with a bad argument':'')+'. Green rows are the real problems.';
+   R[S0.key]=Object.assign(R[S0.key]||{},{type:'wrong',sel,hit,need:need.length,bad,done:true,first:R[S0.key]&&R[S0.key].first!=null?R[S0.key].first:good});
+   const line=good?'Fine. You got me. A strong pattern is not proof, and I should know better.':'Hmm, you let some of my mistakes slide. Look at the green answers.';$('cSay').textContent=line;speak(line);}
+  else{const ok=ch.opts[sel[0]][1]===1;good=ok;txt=(ok?'Correct. ':'Not quite. ')+ch.why;
+   R[S0.key]=Object.assign(R[S0.key]||{},{type:'task',sel,ok,done:true,first:R[S0.key]&&R[S0.key].first!=null?R[S0.key].first:ok});}
+  $('kFb').className='fb '+(good?'good':'bad');$('kFb').textContent=txt;save();markRail();
+ };
+ $('kGo').onclick=check;
+ if(R[S0.key]&&R[S0.key].done)check();
+}
+function openStop(s){
+ const S0=STOPS[s],id=S0.id;
+ $('cNo').textContent='Stop '+(s+1)+' of '+N+' / Community area '+id;
+ $('cName').textContent=NAME[id];$('cAka').textContent=S0.aka;$('cSay').textContent=S0.say;speak(S0.say);
+ $('cVal').textContent=fmtV(S0.m,id);
+ $('cLab').textContent=M[S0.m].short+' ('+M[S0.m].unit+'). #'+rankOf(S0.m,id)+' of 77.';
+ $('cText').textContent=S0.text;$('cNotes').value=notes[S0.key]||'';
+ $('cNext').textContent=s<N-1?'Next stop':'Finish';
+ $('cChal').innerHTML=chalHTML(s);stopRows(s);bindChal(s);$('card').scrollTop=0;
+}
+$('cNotes').addEventListener('input',e=>{if(cur>=0){notes[STOPS[cur].key]=e.target.value;save();}});
+$('cNext').onclick=()=>glideTo(cur<N-1?stopP[cur+1]:1);
+$('cPrev').onclick=()=>glideTo(cur>0?stopP[cur-1]:T.lift1-.005);
+
+/* ---------- scroll engine ---------- */
+let pT=0,pM=0,pC=0,glide=null,lastInput=0;
+const LEN=16000;
+const inUI=t=>t.closest&&t.closest('.card,.fin,.rail,.side,.drawer,.tools,.vbtn,.hero button,.pred,.tess');
+const gateP=p=>(!predDone&&p>T.pred)?T.pred:p;
+const nudge=d=>{if(explore)return;glide=null;pT=gateP(clamp(pT+d));lastInput=performance.now();};
+function glideTo(p){if(explore)leaveExplore();p=gateP(p);glide={from:pC,to:p,t0:performance.now(),dur:RM?1:clamp(Math.abs(p-pC)*14000,900,6500)};pT=p;}
+addEventListener('wheel',e=>{if(explore)return;if(inUI(e.target))return;e.preventDefault();nudge((e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*800:e.deltaY)/LEN);},{passive:false});
+let ty0=null,tv=0,tt=0;
+addEventListener('touchstart',e=>{if(explore||inUI(e.target)){ty0=null;return;}ty0=e.touches[0].clientY;tv=0;tt=performance.now();glide=null;},{passive:true});
+addEventListener('touchmove',e=>{if(ty0===null)return;e.preventDefault();const y=e.touches[0].clientY,now=performance.now(),d=(ty0-y)*2.2;tv=d/Math.max(1,now-tt);tt=now;ty0=y;nudge(d/LEN);},{passive:false});
+addEventListener('touchend',()=>{if(ty0!==null&&Math.abs(tv)>.05)nudge(tv*260/LEN);ty0=null;});
+addEventListener('keydown',e=>{
+ if(explore||/TEXTAREA|INPUT|SELECT/.test(e.target.tagName))return;
+ if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();nudge((e.key==='ArrowDown'?280:900)/LEN);}
+ else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();nudge(-(e.key==='ArrowUp'?280:900)/LEN);}
+ else if(e.key==='ArrowRight'){e.preventDefault();const n=stopP.findIndex(p=>p>pC+.002);glideTo(n<0?1:stopP[n]);}
+ else if(e.key==='ArrowLeft'){e.preventDefault();let n=-1;stopP.forEach((p,i)=>{if(p<pC-.002)n=i;});glideTo(n<0?0:stopP[n]);}
+});
+
+/* ---------- explore mode ---------- */
+let blend=null,fly=null;
+const camLook=new THREE.Vector3();
+function goExplore(){predDone=true;save();glideTo(1);setTimeout(enterExplore,RM?0:450);}
+function enterExplore(){
+ if(explore)return;
+ glide=null;pT=pM=pC=1;explore=true;document.body.classList.add('explore');
+ controls.target.copy(camLook);controls.enabled=true;controls.update();
+ $('tip').style.display='none';render();setView('over');
+ say('Your turn to run the city. Set any measure as height and another as color, click towers to compare, and when you are ready, the City Council has $100 million for you.',true);
+ clearTimeout(window.__tt);window.__tt=setTimeout(()=>{if(explore)$('tess').classList.remove('show');},11000);
+}
+function leaveExplore(){
+ if(!explore)return;explore=false;spin=false;$('vSpin').setAttribute('aria-pressed','false');$('vSpin').textContent='Spin';
+ document.body.classList.remove('explore','showside');closeDrawers();controls.enabled=false;UI.tess=undefined;clearTimeout(window.__tt);
+ blend={t0:performance.now(),pos:cam.position.clone(),look:controls.target.clone(),fov:cam.fov,up:cam.up.clone()};
+ $('tip').style.display='none';
+}
+$('replay').onclick=()=>glideTo(0);
+function setView(v){
+ if(!explore)return;const O=overPose(),sh=wideScr()?280:0;
+ flyTo(v==='top'?{pos:[-150+sh,3300,80],look:[-150+sh,0,60]}:{pos:[O.pos[0]+sh,O.pos[1],O.pos[2]],look:[O.look[0]+sh,O.look[1],O.look[2]]});
+}
+function flyTo(P){fly={t0:performance.now(),dur:RM?1:1400,p0:cam.position.clone(),l0:controls.target.clone(),p1:new THREE.Vector3(...P.pos),l1:new THREE.Vector3(...P.look)};}
+$('vOver').onclick=()=>setView('over');$('vTop').onclick=()=>setView('top');
+$('vSpin').onclick=e=>{spin=!spin;e.currentTarget.setAttribute('aria-pressed',spin);e.currentTarget.textContent=spin?'Stop':'Spin';};
+function focusArea(id){
+ if(!explore)return;const c=cen(id),t=new THREE.Vector3(c[0],60,-c[1]);
+ const off=cam.position.clone().sub(controls.target);off.setLength(Math.min(off.length(),1700));
+ const w=wideScr()?150:0;flyTo({pos:[t.x+off.x+w,t.y+off.y,t.z+off.z],look:[t.x+w,t.y,t.z]});
+}
+/* drawers */
+function closeDrawers(){document.body.classList.remove('drawer-open');document.querySelectorAll('.drawer').forEach(d=>d.classList.remove('show'));document.querySelectorAll('#tools button[data-d]').forEach(b=>b.setAttribute('aria-pressed','false'));}
+function openDrawer(d){
+ closeDrawers();document.body.classList.remove('showside');$(d).classList.add('show');document.body.classList.add('drawer-open');
+ const b=document.querySelector('#tools button[data-d='+d+']');if(b)b.setAttribute('aria-pressed','true');
+ if(d==='dScatter')scatter();if(d==='dRank')ranks();if(d==='dBudget')budgetUI();if(d==='dReport')report();
+}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const d=b.dataset.d;
+ if(d==='side'){const on=!document.body.classList.contains('showside');closeDrawers();document.body.classList.toggle('showside',on);b.setAttribute('aria-pressed',on);return;}
+ if($(d).classList.contains('show'))closeDrawers();else openDrawer(d);
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeDrawers));
+
+/* explorer panels */
+function render(){
+ $('selH').value=S.h;$('selC').value=S.c;
+ legend();profile();if($('dScatter').classList.contains('show'))scatter();if($('dRank').classList.contains('show'))ranks();
+}
+let metric='hard';
+function legend(){
+ const k=explore?S.c:metric;
+ $('legT').textContent=(explore?'Color: ':'Height and color: ')+M[k].label;
+ $('legR').style.background='linear-gradient(90deg,'+[0,.33,.66,1].map(rampCSS).join(',')+')';
+ const [lo,hi]=range(k);$('legLo').textContent=M[k].fmt(lo);$('legHi').textContent=M[k].fmt(hi);
+ $('legH').textContent=explore?'Height: '+M[S.h].label:'';
+}
+function profile(){
+ const el=$('prof');
+ if(!S.sel){el.innerHTML='<h3 class="big">Click a neighborhood</h3><p class="sub" style="margin-top:6px">Drag to orbit, scroll to zoom, right-drag to pan. Click any tower for its full profile ranked against all 77 areas, then pick a second area to compare.</p>'+cmpSel();bindCmp();return;}
+ const id=S.sel,c=S.cmp;
+ el.innerHTML='<h3 class="big">'+esc(NAME[id])+'</h3><div class="sub">Community area '+id+' (blue star)'+(c?' vs <b style="color:var(--green)">'+esc(NAME[c])+'</b> (green star)':'')+'</div>'+rowsHTML(id,c,S.h)+'<p class="small" style="margin:8px 0 0">Black tick = median of all areas. Rank #1 = highest. '+A[id][9]+' affordable housing developments listed.</p>'+cmpSel();
+ bindCmp();
+}
+function cmpSel(){return '<label for="cmp">Compare with</label><select id="cmp"><option value="">None</option>'+AREAS.filter(a=>a[0]!==S.sel).map(a=>'<option value="'+a[0]+'"'+(a[0]===S.cmp?' selected':'')+'>'+esc(a[1])+'</option>').join('')+'</select>'+(S.sel?'<button type="button" class="btn ghost" id="clr" style="margin-top:10px">Clear</button>':'');}
+function bindCmp(){
+ $('cmp').addEventListener('change',e=>{const v=+e.target.value||null;if(!S.sel&&v){S.sel=v;focusArea(v);}else S.cmp=v;render();});
+ if($('clr'))$('clr').addEventListener('click',()=>{S.sel=null;S.cmp=null;render();});
+}
+function selectArea(id,fl){S.sel=id;if(S.cmp===id)S.cmp=null;if(fl)focusArea(id);render();if(innerWidth<=900&&explore&&!$('dBudget').classList.contains('show')){document.body.classList.add('showside');closeDrawers();}}
+function pearson(k1,k2){
+ const ids=IDS.filter(i=>V[k1][i]!=null&&V[k2][i]!=null),n=ids.length;if(n<3)return null;
+ const x=ids.map(i=>V[k1][i]),y=ids.map(i=>V[k2][i]);const mx=x.reduce((s,v)=>s+v,0)/n,my=y.reduce((s,v)=>s+v,0)/n;
+ let a=0,b=0,c=0;for(let i=0;i<n;i++){const dx=x[i]-mx,dy=y[i]-my;a+=dx*dy;b+=dx*dx;c+=dy*dy;}return b&&c?a/Math.sqrt(b*c):null;
+}
+function scatter(){
+ const svg=$('sc'),W=svg.clientWidth||420,H=300,P={l:58,r:12,t:12,b:44};
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const kx=S.c,ky=S.h,[x0,x1]=range(kx),[y0,y1]=range(ky);
+ const X=v=>P.l+(x1>x0?(v-x0)/(x1-x0):.5)*(W-P.l-P.r),Y=v=>H-P.b-(y1>y0?(v-y0)/(y1-y0):.5)*(H-P.t-P.b);
+ let g='<line x1="'+P.l+'" y1="'+(H-P.b)+'" x2="'+(W-P.r)+'" y2="'+(H-P.b)+'" stroke="currentColor" opacity=".4"/><line x1="'+P.l+'" y1="'+P.t+'" x2="'+P.l+'" y2="'+(H-P.b)+'" stroke="currentColor" opacity=".4"/>';
+ g+='<text x="'+P.l+'" y="'+(H-P.b+16)+'" font-size="12" fill="currentColor" opacity=".7">'+esc(M[kx].fmt(x0))+'</text><text x="'+(W-P.r)+'" y="'+(H-P.b+16)+'" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">'+esc(M[kx].fmt(x1))+'</text>';
+ g+='<text x="'+((P.l+W-P.r)/2)+'" y="'+(H-6)+'" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">'+esc(M[kx].short)+' (color)</text>';
+ g+='<text x="'+(P.l-6)+'" y="'+(H-P.b)+'" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">'+esc(M[ky].fmt(y0))+'</text><text x="'+(P.l-6)+'" y="'+(P.t+10)+'" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">'+esc(M[ky].fmt(y1))+'</text>';
+ g+='<text transform="translate(13 '+((P.t+H-P.b)/2)+') rotate(-90)" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">'+esc(M[ky].short)+' (height)</text>';
+ for(const id of IDS){if(V[kx][id]==null||V[ky][id]==null)continue;const on=id===S.sel,cm=id===S.cmp;
+  g+='<circle data-id="'+id+'" cx="'+X(V[kx][id]).toFixed(1)+'" cy="'+Y(V[ky][id]).toFixed(1)+'" r="'+(on||cm?8:5.5)+'" fill="'+rampCSS(n01(kx,V[kx][id]))+'" stroke="'+(on?'#0a5cff':cm?'#00a05a':'rgba(0,0,0,.4)')+'" stroke-width="'+(on||cm?3.5:1)+'" style="cursor:pointer"><title>'+esc(NAME[id])+'</title></circle>';}
+ for(const id of [S.sel,S.cmp])if(id&&V[kx][id]!=null&&V[ky][id]!=null){const x=X(V[kx][id]),r=x>W-130;g+='<text x="'+(r?x-12:x+12)+'" y="'+(Y(V[ky][id])-10)+'" font-size="13" font-weight="800" fill="currentColor"'+(r?' text-anchor="end"':'')+'>'+esc(NAME[id])+'</text>';}
+ svg.innerHTML=g;
+ $('scCap').textContent='Each dot is one community area. Across: '+M[kx].short+'. Up: '+M[ky].short+'. Click a dot to select it.';
+ const trapK=kx==='hard'&&HARD_PARTS[ky]?ky:ky==='hard'&&HARD_PARTS[kx]?kx:null;
+ $('trap').classList.toggle('hide',!trapK);
+ if(trapK)$('trapT').textContent='The hardship index is calculated partly from '+HARD_PARTS[trapK]+'. Comparing them is like comparing a smoothie to one of its own ingredients: of course they match. To test a real relationship, compare two separate measures, like '+(trapK==='inc'?'income and affordable units':'income and '+M[trapK].short.toLowerCase())+'.';
+ if(kx===ky){$('rVal').textContent='r = 1.00';$('rTxt').textContent='Height and color show the same measure. Pick a different color measure to test a relationship.';return;}
+ const r=pearson(kx,ky);$('rVal').textContent=r==null?'r = n/a':'r = '+r.toFixed(2);
+ const a=Math.abs(r||0),w=a>=.7?'a strong':a>=.4?'a moderate':a>=.2?'a weak':'almost no';
+ $('rTxt').innerHTML=r==null?'Not enough data.':'There is <b>'+w+(a>=.2?(r>0?' positive':' negative'):'')+'</b> relationship between '+esc(M[kx].short.toLowerCase())+' and '+esc(M[ky].short.toLowerCase())+' across Chicago\'s community areas.';
+}
+$('sc').addEventListener('click',e=>{const id=e.target.getAttribute&&e.target.getAttribute('data-id');if(id)selectArea(+id,true);});
+function ranks(){
+ const k=S.h,ids=IDS.filter(i=>V[k][i]!=null).sort((a,b)=>V[k][b]-V[k][a]);
+ const list=S.rk==='hi'?ids.slice(0,10):ids.slice(-10).reverse(),mx=V[k][ids[0]]||1;
+ $('rkT').textContent=M[k].short+': '+(S.rk==='hi'?'highest':'lowest');
+ $('rank').innerHTML=list.map(id=>'<button type="button" data-id="'+id+'">'+esc(NAME[id])+'</button><div class="b'+(S.rk==='lo'?' lo':'')+'" style="width:'+Math.max(1,V[k][id]/mx*100).toFixed(1)+'%"></div><span>'+esc(fmtV(k,id))+'</span>').join('');
+ $('tHi').setAttribute('aria-pressed',S.rk==='hi');$('tLo').setAttribute('aria-pressed',S.rk==='lo');
+}
+$('rank').addEventListener('click',e=>{const id=e.target.getAttribute('data-id');if(id)selectArea(+id,true);});
+$('tHi').onclick=()=>{S.rk='hi';ranks();};$('tLo').onclick=()=>{S.rk='lo';ranks();};
+const QS=[
+ {t:'The Divided City',p:'Height shows hardship, color shows income. Where is the line between tall and short towers? Which streets or rivers might it follow?',h:'hard',c:'inc'},
+ {t:'Follow the money',p:'Height shows income, color shows affordable units. Do the richest areas have affordable housing? (Hardship is not used here, on purpose.)',h:'inc',c:'units'},
+ {t:'The housing question',p:'Height shows affordable rental units, color shows poverty. Is housing help landing where need is highest?',h:'units',c:'pov'},
+ {t:'The Southwest Side',p:'Height shows crowded housing, color shows no diploma. Find Brighton Park, Gage Park and Clearing. What changes in just a few miles?',h:'crowd',c:'nohs'},
+ {t:'The invisible city',p:'Height shows vacant properties, color shows unemployment. Remember: these are counts with an unknown year. What would you need to know before trusting this view?',h:'vac',c:'unemp'}
+];
+$('qs').innerHTML=QS.map((q,i)=>'<div class="q2"><h3>'+esc(q.t)+'</h3><p>'+esc(q.p)+'</p><button type="button" class="btn ghost" data-q="'+i+'">Show this view</button></div>').join('');
+$('qs').addEventListener('click',e=>{const i=e.target.getAttribute('data-q');if(i==null)return;const q=QS[+i];S.h=q.h;S.c=q.c;render();setView('over');});
+$('selH').addEventListener('change',e=>{S.h=e.target.value;render();});
+$('selC').addEventListener('change',e=>{S.c=e.target.value;render();});
+$('find').addEventListener('change',e=>{const id=BYNAME[norm(e.target.value)];if(id){selectArea(id,true);e.target.value='';}});
+
+/* ---------- $100M challenge ---------- */
+const MK=['hard','inc','pov','unemp','nohs','crowd','units','vac'];
+function total(){return CATS.reduce((s,[k])=>s+(+B.alloc[k]||0),0);}
+function budgetUI(){
+ $('bTeam').value=B.team||'';$('bLim').value=B.lim||'';
+ $('bCats').innerHTML=CATS.map(([k,l])=>{const v=+B.alloc[k]||0,ms=B.meas[k]||[];
+  return '<div class="cat" data-k="'+k+'"><div class="h"><span>'+esc(l)+'</span><b>$'+v+'M</b></div><input type="range" min="0" max="100" step="5" value="'+v+'" aria-label="'+esc(l)+' dollars in millions">'+
+  '<div class="'+(v?'':'hide')+' ev"><div class="small">Evidence: pick at least 3 measures</div><div class="chips">'+MK.map(m=>'<label><input type="checkbox" value="'+m+'"'+(ms.includes(m)?' checked':'')+'>'+esc(M[m].short)+'</label>').join('')+'</div><textarea placeholder="Why does this money belong here? Use numbers from the map." aria-label="Reason for '+esc(l)+'">'+esc(B.why[k]||'')+'</textarea></div></div>';}).join('');
+ areasUI();budgetCheck();
+}
+function areasUI(){
+ $('bAreas').innerHTML=[0,1,2].map(i=>'<label for="bA'+i+'">Priority area '+(i+1)+'</label><select id="bA'+i+'" data-i="'+i+'"><option value="">None</option>'+AREAS.map(a=>'<option value="'+a[0]+'"'+(B.areas[i]===a[0]?' selected':'')+'>'+esc(a[1])+'</option>').join('')+'</select>').join('');
+}
+$('bAreas').addEventListener('change',e=>{const i=+e.target.dataset.i;B.areas[i]=+e.target.value||null;B.areas=B.areas.slice(0,3);save();budgetCheck();});
+$('bAddSel').onclick=()=>{if(!S.sel){say('Click a tower on the map first, then add it.',true);return;}if(B.areas.includes(S.sel))return;const i=[0,1,2].find(j=>!B.areas[j]);if(i==null){say('You already have 3 priority areas. Remove one first.',true);return;}B.areas[i]=S.sel;areasUI();save();budgetCheck();};
+$('bCats').addEventListener('input',e=>{
+ const c=e.target.closest('.cat');if(!c)return;const k=c.dataset.k;
+ if(e.target.type==='range'){let v=+e.target.value;const other=total()-(+B.alloc[k]||0);if(other+v>100){v=100-other;e.target.value=v;}B.alloc[k]=v;c.querySelector('.h b').textContent='$'+v+'M';c.querySelector('.ev').classList.toggle('hide',!v);}
+ else if(e.target.type==='checkbox'){B.meas[k]=[...c.querySelectorAll('.chips input:checked')].map(x=>x.value);}
+ else if(e.target.tagName==='TEXTAREA'){B.why[k]=e.target.value;}
+ save();budgetCheck();
+});
+$('bTeam').addEventListener('input',e=>{B.team=e.target.value;save();});
+$('bLim').addEventListener('input',e=>{B.lim=e.target.value;save();budgetCheck();});
+function budgetCheck(){
+ const t=total();$('bTot').textContent='$'+t+'M';$('bBar').style.width=t+'%';$('bLeft').textContent=t<100?'$'+(100-t)+'M left to assign':'All $100M assigned';
+ const funded=CATS.filter(([k])=>+B.alloc[k]>0);
+ const items=[
+  [t===100,'Assign exactly $100M'],
+  [funded.length>0&&funded.every(([k])=>(B.meas[k]||[]).length>=3),'Cite at least 3 measures for every funded area'],
+  [funded.length>0&&funded.every(([k])=>(B.why[k]||'').trim().length>=25),'Explain each funded area in a sentence or more'],
+  [B.areas.filter(Boolean).length>0,'Choose at least 1 priority community area'],
+  [(B.lim||'').trim().length>=25,'Name the limits of your evidence']
+ ];
+ $('bChk').innerHTML=items.map(([ok,l])=>'<li class="'+(ok?'ok':'')+'">'+esc(l)+'</li>').join('');
+ return items.every(x=>x[0]);
+}
+$('bRep').onclick=()=>{const ok=budgetCheck();if(!ok)say('Almost. A City Council will want every box checked. Finish the list, then build your report.',true);openDrawer('dReport');};
+$('goBudget').onclick=()=>{goExplore();setTimeout(()=>openDrawer('dBudget'),RM?50:900);};
+
+/* ---------- report ---------- */
+function report(){
+ const L=[];
+ L.push('CHICAGO // 77 INVESTIGATION REPORT');
+ L.push('Team: '+(B.team||'(no team name)'));
+ L.push('Data: Chicago Data Portal (census indicators 2008-2012; affordable rental housing list; vacant property records, year unknown)');
+ L.push('');
+ L.push('WARM-UP PREDICTION: highest hardship');
+ if(predRes)L.push('My picks: '+predRes.picks.map(i=>NAME[i]).join(', ')+'  ->  '+predRes.hits+' of 5 correct');else L.push('(skipped)');
+ L.push('Actual top 5: '+TOP5.map(i=>NAME[i]+' ('+V.hard[i]+')').join(', '));
+ L.push('');
+ L.push('STOPS');
+ STOPS.forEach((s,i)=>{const r=R[s.key]||{};let res='not answered';
+  if(r.done){if(r.type==='predict')res='guessed '+M[s.m].fmt(r.guess)+', actual '+fmtV(s.m,s.id)+' ('+r.acc+'% accurate)';
+   else if(r.type==='task')res=(r.first?'correct on first try':'needed another try');
+   else res='caught '+r.hit+' of '+r.need+' of TESSERA\'s mistakes'+(r.bad?' (also agreed with a bad argument)':'');}
+  L.push((i+1)+'. '+NAME[s.id]+' - '+M[s.m].short+': '+fmtV(s.m,s.id)+' (#'+rankOf(s.m,s.id)+' of 77)');
+  L.push('   Challenge: '+res);
+  L.push('   Notes: '+((notes[s.key]||'').trim()||'(none)'));});
+ L.push('');
+ L.push('$100 MILLION BUDGET  (total $'+total()+'M)');
+ CATS.forEach(([k,l])=>{const v=+B.alloc[k]||0;if(!v)return;L.push('- '+l+': $'+v+'M');L.push('  Evidence measures: '+((B.meas[k]||[]).map(m=>M[m].short).join(', ')||'(none)'));L.push('  Why: '+((B.why[k]||'').trim()||'(none)'));});
+ const ar=B.areas.filter(Boolean);
+ L.push('Priority community areas: '+(ar.length?ar.map(i=>NAME[i]+' (hardship '+V.hard[i]+', income '+fmtV('inc',i)+')').join('; '):'(none)'));
+ L.push('Limits of our evidence: '+((B.lim||'').trim()||'(none)'));
+ $('repBox').value=L.join('\n');
+}
+$('repCopy').onclick=()=>{report();const t=$('repBox').value;navigator.clipboard.writeText(t).then(()=>{$('repMsg').textContent='Copied. Paste it into your Google Doc.';}).catch(()=>{$('repBox').focus();$('repBox').select();$('repMsg').textContent='Select all and copy (Ctrl+C).';});};
+
+/* ---------- 311 links + CSV ---------- */
+const BASE='https://data.cityofchicago.org/resource/v6vf-nfxy.csv';
+const T311=[['Pothole in Street Complaint','Pothole requests'],['Street Light Out Complaint','Street light out requests'],['Graffiti Removal Request','Graffiti removal requests'],['Abandoned Vehicle Complaint','Abandoned vehicle requests']];
+const url311=t=>BASE+'?$select='+encodeURIComponent('community_area, count(*) AS requests')+'&$where='+encodeURIComponent("sr_type='"+t+"' AND created_date >= '2026-01-01T00:00:00'")+'&$group=community_area&$limit=100';
+$('links').innerHTML=T311.map((t,i)=>'<div class="lk"><a href="'+esc(url311(t[0]))+'" target="_blank" rel="noopener">'+esc(t[1])+', 2026</a><button type="button" class="btn ghost" data-u="'+i+'">Copy link</button></div>').join('');
+$('links').addEventListener('click',e=>{const i=e.target.getAttribute('data-u');if(i==null)return;const b=e.target;navigator.clipboard.writeText(url311(T311[+i][0])).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1500);}).catch(()=>{b.textContent='Copy failed';});});
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}else if(ch==='"')q=true;else if(ch===','){row.push(f);f='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=ch;}if(f!==''||row.length){row.push(f);rows.push(row);}return rows.filter(r=>r.some(c=>c.trim()!==''));}
+let csv=null;
+const areaId=v=>{const s=String(v).trim();if(/^\d+(\.0+)?$/.test(s)){const n=parseInt(s,10);return n>=1&&n<=77?n:null;}return BYNAME[norm(s)]||null;};
+function loadFile(f){
+ if(!f)return;if(f.size>60e6){$('msg').textContent='That file is over 60 MB. Use a counting link above for a small file.';return;}
+ $('msg').textContent='Reading '+f.name+'...';const r=new FileReader();
+ r.onload=()=>{const rows=parseCSV(String(r.result));if(rows.length<2){$('msg').textContent='No rows found.';return;}
+  csv={head:rows[0],rows:rows.slice(1)};const hi=csv.head.map((h,i)=>({h,i}));
+  const ai=(hi.find(x=>/community.?area/i.test(x.h)&&!/name/i.test(x.h))||hi.find(x=>/community/i.test(x.h))||hi[0]).i;
+  $('cArea').innerHTML=hi.map(x=>'<option value="'+x.i+'"'+(x.i===ai?' selected':'')+'>'+esc(x.h)+'</option>').join('');
+  const nc=hi.filter(x=>x.i!==ai&&csv.rows.slice(0,50).every(r=>r[x.i]===undefined||r[x.i]===''||isFinite(parseFloat(r[x.i]))));
+  $('cVal2').innerHTML='<option value="count">Count rows</option>'+nc.map(x=>'<option value="'+x.i+'">Sum of '+esc(x.h)+'</option><option value="avg'+x.i+'">Average of '+esc(x.h)+'</option>').join('');
+  const g=nc.find(x=>/request|count|total/i.test(x.h));if(g)$('cVal2').value=String(g.i);
+  $('cName2').value=f.name.replace(/\.csv$/i,'').replace(/[_-]+/g,' ').slice(0,40);$('cfg').style.display='block';
+  $('msg').textContent=csv.rows.length.toLocaleString('en-US')+' rows read. Check the columns, then add the layer.';};
+ r.onerror=()=>{$('msg').textContent='Could not read that file.';};r.readAsText(f);
+}
+$('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+const drop=$('drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on');});drop.addEventListener('dragleave',()=>drop.classList.remove('on'));drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');loadFile(e.dataTransfer.files[0]);});
+let customN=0;
+$('cAdd').onclick=()=>{
+ if(!csv)return;const ai=+$('cArea').value,mode=$('cVal2').value,sum={},cnt={};let used=0,skip=0;
+ for(const r of csv.rows){const id=areaId(r[ai]);if(!id){skip++;continue;}let v=1;if(mode!=='count'){v=parseFloat(r[+mode.replace('avg','')]);if(!isFinite(v)){skip++;continue;}}sum[id]=(sum[id]||0)+v;cnt[id]=(cnt[id]||0)+1;used++;}
+ if(!used){$('msg').textContent='No rows matched a community area (1-77 or a name). Try another column.';return;}
+ const key='x'+(++customN),label=($('cName2').value.trim()||'My layer').slice(0,48),avg=mode.startsWith('avg');
+ V[key]={};for(const id of IDS)V[key][id]=sum[id]==null?(mode==='count'?0:null):(avg?sum[id]/cnt[id]:sum[id]);
+ M[key]={label:label+' (2026)',short:label,col:null,fmt:v=>avg?(+v).toFixed(1):Math.round(v).toLocaleString('en-US'),unit:''};
+ fillSelects();S.h=key;render();
+ $('msg').textContent='Added "'+label+'" from '+used.toLocaleString('en-US')+' rows'+(skip?' ('+skip.toLocaleString('en-US')+' skipped)':'')+'. It now sets tower height.';
+};
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function setRay(e){const r=canvas.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,cam);}
+function pick3(e){setRay(e);const h=ray.intersectObjects(Object.values(towers).map(t=>t.m),false)[0];return h?h.object.userData.id:null;}
+function pickSheet(e){setRay(e);const h=ray.intersectObject(sheet,false)[0];return h?areaAt(h.point.x,-h.point.z):null;}
+let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+canvas.addEventListener('pointerup',e=>{
+ const click=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6;down=null;if(!click)return;
+ if(predOpen){const id=pickSheet(e);if(id)togglePick(id);return;}
+ if(explore){const id=pick3(e);if(id)selectArea(id,false);}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'||e.buttons)return;const tip=$('tip');
+ let id=null;if(explore)id=pick3(e);else if(predOpen)id=pickSheet(e);
+ hovered=explore?id:null;
+ if(id){tip.innerHTML=explore?'<b>'+esc(NAME[id])+'</b>'+esc(M[S.h].short)+': '+esc(fmtV(S.h,id))+(S.c!==S.h?'<br>'+esc(M[S.c].short)+': '+esc(fmtV(S.c,id)):''):'<b>'+esc(NAME[id])+'</b>Area '+id+(pick.includes(id)?' (picked)':'');tip.style.display='block';
+  let x=e.clientX+14,y=e.clientY+14;if(x+250>innerWidth)x=e.clientX-260;tip.style.left=x+'px';tip.style.top=y+'px';canvas.style.cursor='pointer';}
+ else{tip.style.display='none';canvas.style.cursor=explore?'grab':'default';}
+});
+canvas.addEventListener('pointerleave',()=>{$('tip').style.display='none';hovered=null;});
+
+/* ---------- frame ---------- */
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+const dPos=new THREE.Vector3(),dLook=new THREE.Vector3(),sPos=new THREE.Vector3(),v=new THREE.Vector3(),tmpC=new THREE.Color(),cTmp=new THREE.Color(),upV=new THREE.Vector3(),INKC=new THREE.Color(INK),BLUEC=new THREE.Color(0x0a5cff),GREENC=new THREE.Color(0x00a05a),GOLDC=new THREE.Color(0xc99a06);
+let last=performance.now(),init=false,predOpen=false;const UI={};
+const setUI=(k,x,fn)=>{if(UI[k]!==x){UI[k]=x;fn(x);}};
+const ease=f=>f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;
+function placeStar(s,id,tex,extra){if(!id){s.visible=false;return;}const c=cen(id);s.material.map=tex;s.position.set(c[0],towers[id].m.scale.z+60+(extra||0),-c[1]);s.visible=true;}
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!explore){
+  if(glide){const f=clamp((now-glide.t0)/glide.dur);pC=pM=lerp(glide.from,glide.to,ease(f));if(f>=1){glide=null;pC=pM=pT;}}
+  else if(RM){pC=pM=pT;}
+  else{pM+=(pT-pM)*(1-Math.exp(-dt*3.2));pC+=(pM-pC)*(1-Math.exp(-dt*2.4));if(Math.abs(pT-pC)<1e-6)pC=pM=pT;}
+  if(!glide&&now-lastInput>1000&&Math.abs(pT-pC)<.003&&pC>T.walk0&&pC<T.walkEnd){for(let i=0;i<N;i++){const d=pC-stopP[i];if(Math.abs(d)<.02&&Math.abs(d)>.0004){glide={from:pC,to:stopP[i],t0:now,dur:RM?1:900};pT=stopP[i];break;}}}
+ }
+ const p=pC;
+ setUI('prog',explore?1000:Math.round(p*1000),x=>$('prog').style.width=(x/10)+'%');
+
+ /* camera */
+ if(explore){
+  if(fly){const f=clamp((now-fly.t0)/fly.dur),e=ease(f);cam.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.l0,fly.l1,e);if(f>=1)fly=null;}
+  controls.autoRotate=spin;controls.autoRotateSpeed=.5;
+  if(Math.abs(cam.fov-44)>.01){cam.fov+=(44-cam.fov)*.1;cam.updateProjectionMatrix();}
+  const tg=controls.target,bx=clamp(tg.x,BOUND.x0,BOUND.x1),bz=clamp(tg.z,BOUND.z0,BOUND.z1);
+  if(bx!==tg.x||bz!==tg.z){const dx=bx-tg.x,dz=bz-tg.z;tg.x=bx;tg.z=bz;cam.position.x+=dx;cam.position.z+=dz;}
+  controls.update();camLook.copy(controls.target);
+ }else{
+  const P=poseAt(p);dPos.set(...P.pos);dLook.set(...P.look);
+  if(!RM&&init&&!blend){const r=p<T.down1-.02?10:3.4;sPos.lerp(dPos,1-Math.exp(-dt*r));camLook.lerp(dLook,1-Math.exp(-dt*(r-.4)));}
+  else{sPos.copy(dPos);camLook.copy(dLook);}
+  init=true;
+  let pos=sPos,lk=camLook,fov=P.fov;upV.set(...P.up);
+  if(blend){const b=1-ease(clamp((now-blend.t0)/1300));if(b<=0)blend=null;else{pos=pos.clone().lerp(blend.pos,b);lk=lk.clone().lerp(blend.look,b);fov=lerp(fov,blend.fov,b);upV.lerp(blend.up,b);}}
+  cam.position.copy(pos);cam.up.copy(upV.normalize());cam.fov=fov;cam.updateProjectionMatrix();cam.lookAt(lk);
+ }
+
+ /* route */
+ const rf=explore?0:s5(T.route0,T.route1,p);
+ for(const d of dashes)d.visible=rf>0&&d.userData.f<=rf+.0001&&p<T.walkEnd+.02;
+ ringMat.opacity=explore?0:ss(T.route0,T.route0+.03,p)*(1-ss(T.walkEnd,.99,p));
+
+ /* towers */
+ const seg=segAt(p);
+ const want=explore?S.h:(seg.i<0||seg.i>=N?'hard':(seg.moving&&seg.f<.5&&seg.i>0?STOPS[seg.i-1].m:STOPS[seg.i].m));
+ if(!explore&&want!==metric){metric=want;legend();}
+ const hk=explore?S.h:metric,ck=explore?S.c:metric;
+ const riseT=(p-T.lift0)/(T.lift1-T.lift0);
+ const stopId=!explore&&seg.i>=0&&seg.i<N&&(!seg.moving||seg.f>.6)?STOPS[seg.i].id:null;
+ const cmpId=!explore&&stopId&&!seg.moving?cmpNow:null;
+ const selId=explore?S.sel:stopId,cId=explore?S.cmp:cmpId;
+ const goldSet=explore?B.areas.filter(Boolean):[];
+ for(const id in towers){
+  const t=towers[id],n=+id;let mix=1;
+  if(!explore&&p<T.down1){const r=s5(t.d*.45,t.d*.45+.55,riseT);t.h=.5+(tgtH('hard',n)-.5)*r;mix=r;}
+  else{const target=tgtH(hk,n);t.h=RM?target:t.h+(target-t.h)*(1-Math.exp(-dt*3.6));}
+  t.m.scale.z=Math.max(.5,t.h);
+  t.m.visible=explore||p>=T.lift0+.002;
+  colFor(ck,n,cTmp);
+  tmpC.setRGB(lerp(PAPERC.r,cTmp.r,mix),lerp(PAPERC.g,cTmp.g,mix),lerp(PAPERC.b,cTmp.b,mix));
+  t.col.lerp(tmpC,RM||(p<T.down1&&!explore)?1:1-Math.exp(-dt*6));
+  t.m.material.color.copy(t.col);
+  t.m.material.emissive.setHex(explore&&n===hovered?0x262626:0);
+  const em=n===selId?BLUEC:n===cId?GREENC:goldSet.includes(n)?GOLDC:null;
+  t.e.material.color.copy(em||INKC);t.e.material.opacity=em?1:.6;
+ }
+ placeStar(starSel,selId,STAR.blue);placeStar(starCmp,cId,STAR.green);
+ /* prediction stars */
+ const showPick=!explore&&pick.length&&p<T.down1+.02&&(predOpen||predDone);
+ pickStars.forEach((s,i)=>{const id=pick[i];if(!showPick||!id){s.visible=false;return;}
+  const tex=predRes&&p>T.lift1-.03?(TOP5.includes(id)?STAR.green:STAR.gray):STAR.red;placeStar(s,id,tex,p<T.lift0?-55:0);s.scale.setScalar(p<T.lift0?55:70);});
+ /* money pillars */
+ pillars.forEach((m,i)=>{const id=goldSet[i];const pin=moneyPins[i];
+  if(!id){m.visible=false;pin.style.display='none';return;}
+  const c=cen(id),share=Math.round(total()/goldSet.length),h=30+share*3,top=towers[id].m.scale.z;
+  m.scale.y=h;m.position.set(c[0],top+h/2+2,-c[1]);m.visible=true;
+  v.set(c[0],top+h+30,-c[1]).project(cam);const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+  pin.style.display=vis?'flex':'none';if(vis){pin.style.left=((v.x+1)/2*innerWidth)+'px';pin.style.top=((1-v.y)/2*innerHeight)+'px';pin.querySelector('i').textContent='$'+share+'M';pin.querySelector('span').textContent=NAME[id];}
+ });
+
+ /* stop pins */
+ const planPins=!explore&&p<T.down1+.005;
+ STOPS.forEach((s,i)=>{
+  const el=pins[i];let vis=false;
+  if(!explore&&!predOpen){
+   v.set(s.c[0],towers[s.id].m.scale.z+20,-s.c[1]).project(cam);
+   vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&(planPins?rf>(i/(N-1))*.95:i===seg.i&&p<T.walkEnd);
+   if(vis){el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight-(planPins?0:24))+'px';el.classList.toggle('now',!planPins);}
+  }
+  el.style.display=vis?'flex':'none';
+ });
+
+ /* UI states */
+ setUI('hero',!explore&&p<.025,on=>{$('hero').style.opacity=on?1:0;$('hero').style.pointerEvents=on?'auto':'none';$('cue').style.opacity=on?1:0;});
+ setUI('rail',explore||p<.025||(!predDone&&p>T.pred-.006)?0:1,o=>{$('rail').style.opacity=o;$('rail').style.pointerEvents=o?'auto':'none';});
+ const po=!explore&&!predDone&&p>T.pred-.006;
+ setUI('pred',po,on=>{predOpen=on;$('pred').classList.toggle('show',on);if(on)pList();});
+ let line='',showT=false;
+ if(!explore){
+  if(po){line='Before the city rises, make a call. Click the 5 community areas you think have the highest hardship. Trust your gut. Then we check it against the data.';showT=true;}
+  else if(p>T.route0&&p<T.pred-.006){line='This is Chicago on paper. Seventy-seven community areas, eight stops, and a lot of questions. Keep scrolling.';showT=true;}
+  else if(p>T.lift0+.01&&p<T.lift1+.03){line=predRes?'Here is the truth. You found '+predRes.hits+' of the top 5. Green stars were right, gray stars were not. The actual top 5: '+TOP5.map(i=>NAME[i]).join(', ')+'.':'Each community area rises by its hardship index. Taller and darker means more hardship. Notice where the tall towers cluster.';showT=true;}
+  else if(p>T.lift1+.03&&p<T.down1-.01){line='Now we fly in. At every stop the towers switch to a new measure, so watch the skyline change.';showT=true;}
+ }
+ if(!explore)setUI('tess',line,l=>say(l,showT));
+ setUI('leg',explore||(p>T.lift0+.04&&p<.975),on=>{$('leg').classList.toggle('show',on);legend();});
+ setUI('phase',explore?'Explorer':p<T.lift0?'Sheet A-1':p<T.down1?'Into 3D':seg.i>=N?'Overview':seg.moving?'In flight':'Stop '+(seg.i+1)+' of '+N,x=>$('phase').textContent=x);
+ const atStop=!explore&&seg.i>=0&&seg.i<N&&!seg.moving?seg.i:-1;
+ setUI('card',atStop,s=>{cur=s;$('card').classList.toggle('show',s>=0);if(s>=0)openStop(s);});
+ let ri=0;RAIL.forEach((r,i)=>{const rp=typeof r[1]==='function'?r[1]():r[1];if(p>=rp-.012)ri=i;});
+ setUI('railOn',ri,x=>railB.forEach((b,i)=>b.classList.toggle('on',i===x)));
+ setUI('fin',!explore&&p>.985,on=>{$('fin').classList.toggle('show',on);if(on)finScore();});
+ renderer.render(scene,cam);
+}
+function finScore(){
+ const pr=STOPS.filter(s=>s.ch.type==='predict'&&R[s.key]&&R[s.key].done).map(s=>R[s.key].acc);
+ const wr=STOPS.filter(s=>s.ch.type==='wrong'&&R[s.key]&&R[s.key].done);
+ const tk=STOPS.filter(s=>s.ch.type==='task'&&R[s.key]&&R[s.key].done);
+ $('score').innerHTML='<div><b>'+(pr.length?Math.round(pr.reduce((a,b)=>a+b,0)/pr.length)+'%':'--')+'</b><span>prediction accuracy</span></div><div><b>'+wr.reduce((a,r)=>a+R[r.key].hit,0)+' / 9</b><span>TESSERA mistakes caught</span></div><div><b>'+tk.filter(s=>R[s.key].first).length+' / 2</b><span>evidence tasks, first try</span></div>';
+}
+$('again').onclick=()=>glideTo(0);
+$('goExplore').onclick=()=>enterExplore();
+$('skip').onclick=()=>goExplore();
+render();
+requestAnimationFrame(frame);
+
+/* keep place and work across reloads */
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>Object.assign(state(),{p:pT,explore,h:M[S.h]&&M[S.h].col!=null?S.h:'hard',c:M[S.c]&&M[S.c].col!=null?S.c:'inc',sel:S.sel,cmp:S.cmp}));
+const start=d=>{if(!d)return;apply(d);if(typeof d.p==='number'){pT=pM=pC=gateP(clamp(d.p));}
+ if(d.h&&M[d.h])S.h=d.h;if(d.c&&M[d.c])S.c=d.c;if(d.sel&&NAME[d.sel])S.sel=d.sel;if(d.cmp&&NAME[d.cmp])S.cmp=d.cmp;
+ markRail();redrawSheet();if(d.explore){init=false;requestAnimationFrame(()=>requestAnimationFrame(enterExplore));}render();};
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
